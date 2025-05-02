@@ -1,0 +1,32 @@
+ .home-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #f7f9fb;
+    min-height: 100vh;
+  } 
+  
+  .header {
+    width: 100%;
+    background-color: #1f2937;
+    padding: 1.5rem;
+    text-align: center;
+  }
+  
+  .header h1 {
+    color: #ffffff;
+    font-size: 2rem;
+    margin: 0;
+    font-weight: 600;
+  }
+  
+  /* .map-wrapper {
+    width: 90%;
+    max-width: 1200px;
+    margin-top: 2rem;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+   */
