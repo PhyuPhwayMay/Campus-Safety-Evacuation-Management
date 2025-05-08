@@ -15,6 +15,9 @@ router.post("/create-user", isAdmin, async(req,res)=>{
             password
         });
 
+        //setting role in auth
+        await auth.setCustomUserClaims(user.uid, {role});
+
         //storing the data in firestore
         await db.collection("users").doc(user.uid).set({
             email,
