@@ -1,5 +1,6 @@
 import { fetchRoute } from "../firebase/routeService";
 
+//For viewing only
 export const renderRoutesOnMap = async (map) => {
   try {
     const routes = await fetchRoute();
@@ -38,4 +39,20 @@ export const renderRoutesOnMap = async (map) => {
   } catch (error) {
     console.error("Error rendering routes on map:", error);
   }
+};
+
+//for view, editing, deleting
+export const renderRoutesInDraw = async (map, draw) => {
+  const routes = await fetchRoute();
+  routes.forEach((route) => {
+    draw.add({
+      id: route.id,
+      type: "Feature",
+      geometry: {
+        type: route.type === "linestring" ? "LineString" : "Polygon",
+        coordinates: route.coordinates
+      },
+      properties: {}
+    });
+  });
 };

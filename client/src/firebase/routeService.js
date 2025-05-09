@@ -1,4 +1,4 @@
-import { getFirestore, collection, addDoc, getDocs, doc} from "firebase/firestore";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc} from "firebase/firestore";
 import { app } from "./config";
 
 const db = getFirestore(app);
@@ -26,5 +26,19 @@ export const fetchRoute = async()=>{
   });
   return routes;
 }
+
+//update function
+export const updateRoute = async (id, type, coords) =>{
+  await updateDoc(doc(db, "routes", id),{
+    type,
+    coordinates: JSON.stringify(coords),
+    timestamp: new Date()
+  });
+};
+
+//delete function 
+export const deleteRoute= async (id) => {
+  await deleteDoc(doc(db, "routes", id));
+};
 
 export {db};

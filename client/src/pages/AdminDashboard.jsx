@@ -3,8 +3,8 @@ import mapboxgl from "mapbox-gl";
 import MapboxDraw from "@mapbox/mapbox-gl-draw";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
-import { addRouteToFirestore } from "../firebase/routeService";
-import { renderRoutesOnMap } from "../utils/mapUtils";
+import { addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
+import { renderRoutesInDraw } from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw'; 
 
@@ -36,6 +36,11 @@ const AdminDashboard = () => {
     map.addControl(draw);
     drawRef.current = draw;
 
+    //Load saved routes
+    map.on("load", async()=>{
+      await renderRoutesInDraw(map, draw);
+    });
+
     // Get coordinates on draw create
     map.on("draw.create", async (e) => {
       const coords = e.features[0].geometry.coordinates;
@@ -49,11 +54,25 @@ const AdminDashboard = () => {
       }  
     });
 
-    //Load saved routes
-    map.on("load", async()=>{
-      renderRoutesOnMap(map);
+    //for updating route
+    map.on("draw.update", async (e) => {
+      const feature = e.features[0];
+      const id = feature.id;
+      const type = feature.geometry.type.toLowerCase();
+      const coords = feature.geometry.coordinates;
+
+      await updateRoute(id, type, coords);
+      alert("Route updated.");
     });
-    
+
+    //for deleting route
+    map.on("draw.delete", async (e) => {
+      for (const feature of e.features) {
+        await deleteRoute(feature.id);
+      }
+      alert("Route deleted.");
+    });
+
     mapRef.current = map;
   }, []);
 
