@@ -1,14 +1,41 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { useNavigate, Link , useLocation} from "react-router-dom";
 import "../css/Navbar.css";
 
 const Navbar = () => {
+
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  //Check login status
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsLoggedIn(!!token);
+  }, [location]);
+
+  //Handle Log out
+  const handleLogOut = () => {
+    localStorage.clear();
+    setIsLoggedIn(false);
+    navigate("/");
+  }
+
+  //Handle Log in 
+  const handleLogIn = () => {
+    navigate("/login");
+  }
+
   return (
     <nav className="navbar">
       <h1 className="logo">Campus Safety Evacuation Simulation System</h1>
       <div className="nav-links">
         <Link to="/">Home</Link>
-        <Link to="/login">Login</Link>
+        {isLoggedIn ? (
+          <button onClick={handleLogOut}>Logout</button>
+        ) : (
+          <button onClick={handleLogIn}>Login</button>
+        )}
       </div>
     </nav>
   );

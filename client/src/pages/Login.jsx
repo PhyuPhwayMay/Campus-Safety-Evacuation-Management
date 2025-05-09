@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import {collection, query, where, getDocs} from 'firebase/firestore';
+import {db} from '../firebase/routeService';
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase/config";
 import axios from "axios";
@@ -13,11 +15,31 @@ const Login = () => {
     e.preventDefault();
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const token = await userCredential.user.getIdToken();
+      const user = userCredential.user;
+      const token = await user.getIdToken();
       console.log(token);
       localStorage.setItem("token", token);
-      alert("Login successful!");
-      navigate("/admin"); // ✅ works now
+      
+      //retrieving role of the user from database
+      const q = query(collection(db, 'users'), where ("email", "==", user.email));
+      const querySnapshot = await getDocs(q);
+
+      if(!querySnapshot.empty){
+        const userData = querySnapshot.docs[0].data();
+        const role = userData.role;
+
+        localStorage.setItem("role", role);
+        console.log("User role: ", role);
+
+        alert("Login successful!");
+
+        if(role==="admin"){
+          navigate("/admin");
+        }
+        else{
+          navigate("/");
+        }
+      }
     } catch (err) {
       alert("Login failed: " + err.message);
     }
