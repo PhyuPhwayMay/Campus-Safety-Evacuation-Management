@@ -1,0 +1,63 @@
+import React, { useEffect, useRef } from "react";
+import mapboxgl from "mapbox-gl";
+import MapboxDraw from "@mapbox/mapbox-gl-draw";
+import "mapbox-gl/dist/mapbox-gl.css";
+import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
+import { addRouteToFirestore } from "../firebase/routeService";
+
+mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw'; 
+
+const AdminDashboard = () => {
+  const mapRef = useRef(null);
+  const drawRef = useRef(null);
+
+  useEffect(() => {
+    if (mapRef.current) return;
+
+    const map = new mapboxgl.Map({
+      container: "admin-map",
+      style: "mapbox://styles/mapbox/streets-v11",
+      center: [103.9326, 1.3455], // Temasek Poly
+      zoom: 16
+    });
+
+    // Add Draw controls
+    const draw = new MapboxDraw({
+      displayControlsDefault: false,
+      controls: {
+        line_string: true,
+        polygon: true,
+        trash: true
+      },
+      defaultMode: "draw_line_string"
+    });
+
+    map.addControl(draw);
+    drawRef.current = draw;
+
+    // Get coordinates on draw create
+    map.on("draw.create", async (e) => {
+      const coords = e.features[0].geometry.coordinates;
+      const type = e.features[0].geometry.type;
+      try {
+        await addRouteToFirestore(type.toLowerCase(), coords);
+        alert("Route saved successfully!");
+      } catch (error) {
+        alert("Failed to save route.");
+        console.error("Error saving route:", error);
+      }
+      
+    });
+
+    mapRef.current = map;
+  }, []);
+
+  return (
+    <div>
+      <h2 style={{ padding: "1rem" }}>Admin Route Management</h2>
+      <div id="admin-map" style={{ width: "100%", height: "80vh" }} />
+    </div>
+  );
+};
+
+export default AdminDashboard;

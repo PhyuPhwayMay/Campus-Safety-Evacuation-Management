@@ -4,7 +4,8 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import RegisterUser from "./pages/RegisterUser";
 import Navbar from "./components/Navbar";
-import ProtectedRoute from "./components/ProtectedRoute"; // if you're using this
+import ProtectedRoute from "./components/ProtectedRoute"; 
+import AdminDashboard from "./pages/AdminDashboard";
 
 function App() {
   const noNavBar = ["/login", "/register"];
@@ -17,13 +18,21 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route
-            path="/register"
+          <Route 
+            path="/register" 
             element={
               <ProtectedRoute>
                 <RegisterUser />
               </ProtectedRoute>
-            }
+            } 
+          />
+          <Route 
+            path="/admin" 
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            } 
           />
         </Routes>
       </div>
