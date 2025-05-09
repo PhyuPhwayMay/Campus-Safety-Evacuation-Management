@@ -10,3 +10,5 @@ export const addRouteToFirestore = async (type, coords) => {
     timestamp: new Date()
   });
 };
+
+export {db};
