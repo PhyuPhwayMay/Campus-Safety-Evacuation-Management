@@ -1,0 +1,41 @@
+import { fetchRoute } from "../firebase/routeService";
+
+export const renderRoutesOnMap = async (map) => {
+  try {
+    const routes = await fetchRoute();
+
+    //turning the data into geojson
+    routes.forEach((route, index) => {
+      const sourceId = `saved-route-${index}`;
+      const geojson = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: route.type === "linestring" ? "LineString" : "Polygon",
+              coordinates: route.coordinates
+            }
+          }
+        ]
+      };
+
+      //checks to avoid duplicate sourceId
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, { type: "geojson", data: geojson });
+
+        //adding layer to render the route data
+        map.addLayer({
+          id: `route-layer-${index}`,
+          type: route.type === "linestring" ? "line" : "fill",
+          source: sourceId,
+          paint: route.type === "linestring"
+            ? { "line-color": "#ff0000", "line-width": 4 }
+            : { "fill-color": "#ff0000", "fill-opacity": 0.5 }
+        });
+      }
+    });
+  } catch (error) {
+    console.error("Error rendering routes on map:", error);
+  }
+};

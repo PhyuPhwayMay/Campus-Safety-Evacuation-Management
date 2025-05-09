@@ -4,6 +4,7 @@ import MapboxDraw from "@mapbox/mapbox-gl-draw";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { addRouteToFirestore } from "../firebase/routeService";
+import { renderRoutesOnMap } from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw'; 
 
@@ -45,10 +46,14 @@ const AdminDashboard = () => {
       } catch (error) {
         alert("Failed to save route.");
         console.error("Error saving route:", error);
-      }
-      
+      }  
     });
 
+    //Load saved routes
+    map.on("load", async()=>{
+      renderRoutesOnMap(map);
+    });
+    
     mapRef.current = map;
   }, []);
 
