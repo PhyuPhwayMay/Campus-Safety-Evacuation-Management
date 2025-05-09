@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase/config";
 import axios from "axios";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate(); // ✅ required to redirect
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -15,6 +17,7 @@ const Login = () => {
       console.log(token);
       localStorage.setItem("token", token);
       alert("Login successful!");
+      navigate("/admin"); // ✅ works now
     } catch (err) {
       alert("Login failed: " + err.message);
     }
