@@ -1,23 +1,30 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { Router, Routes, Route, useLocation} from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import RegisterUser from "./pages/RegisterUser";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute"; 
 import AdminDashboard from "./pages/AdminDashboard";
+import MarshalLeaderDashboard from "./pages/MarshalLeaderDashboard";
+import './index.css';
+import AssignMarshal from "./pages/AssignMarshal";
 
 function App() {
+  
+  const location = useLocation();
   const noNavBar = ["/login", "/register"];
-
+  
   return (
-    <Router>
+    
       <div>
         {/* Exclude NavBar for authentication routes */}
-        {!noNavBar.includes(window.location.pathname) && <Navbar />}
+        {!noNavBar.includes(location.pathname) && <Navbar />}
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/marshalleader" element={<MarshalLeaderDashboard />} />
+          <Route path="/assign-marshal" element={<AssignMarshal />} />
           <Route 
             path="/register" 
             element={
@@ -36,7 +43,7 @@ function App() {
           />
         </Routes>
       </div>
-    </Router>
+    
   );
 }
 

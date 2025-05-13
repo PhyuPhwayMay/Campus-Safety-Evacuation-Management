@@ -9,7 +9,7 @@ export const addRouteToFirestore = async (type, coords, name) => {
     type,
     coordinates: JSON.stringify(coords),
     name,
-    assignedTo: null,
+    assignedMarshal: [],
     status: "Pending",
     timestamp: new Date()
   });

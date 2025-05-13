@@ -35,6 +35,10 @@
     line-height: 1.1;
   }
   
+  h2{
+    text-align: center;
+  }
+
   button {
     border-radius: 8px;
     border: 1px solid transparent;
