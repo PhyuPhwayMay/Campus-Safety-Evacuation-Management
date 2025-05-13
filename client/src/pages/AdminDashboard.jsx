@@ -45,8 +45,12 @@ const AdminDashboard = () => {
     map.on("draw.create", async (e) => {
       const coords = e.features[0].geometry.coordinates;
       const type = e.features[0].geometry.type;
+      const name = prompt("Enter a name for this route: ")
+
+      if(!name) return;
+
       try {
-        await addRouteToFirestore(type.toLowerCase(), coords);
+        await addRouteToFirestore(type.toLowerCase(), coords, name);
         alert("Route saved successfully!");
       } catch (error) {
         alert("Failed to save route.");
