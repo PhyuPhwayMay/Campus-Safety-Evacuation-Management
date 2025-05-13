@@ -7,6 +7,7 @@ export const renderRoutesOnMap = async (map) => {
 
     //turning the data into geojson
     routes.forEach((route, index) => {
+      console.log("Rendering route:", route.name);
       const sourceId = `saved-route-${index}`;
       const geojson = {
         type: "FeatureCollection",
@@ -16,6 +17,9 @@ export const renderRoutesOnMap = async (map) => {
             geometry: {
               type: route.type === "linestring" ? "LineString" : "Polygon",
               coordinates: route.coordinates
+            },
+            properties: {
+              name: route.name || `Route ${index + 1}`
             }
           }
         ]
@@ -33,6 +37,22 @@ export const renderRoutesOnMap = async (map) => {
           paint: route.type === "linestring"
             ? { "line-color": "#ff0000", "line-width": 4 }
             : { "fill-color": "#ff0000", "fill-opacity": 0.5 }
+        });
+
+        //rendering the name of route
+        map.addLayer({
+          id: `route-label-${index}`,
+          type: "symbol",
+          source: sourceId,
+          layout: {
+            "text-field": ["get", "name"],
+            "text-size": 14,
+            "text-anchor": "center",
+            "symbol-placement": "line"
+          },
+          paint: {
+            "text-color": "#000000"
+          }
         });
       }
     });
@@ -52,7 +72,9 @@ export const renderRoutesInDraw = async (map, draw) => {
         type: route.type === "linestring" ? "LineString" : "Polygon",
         coordinates: route.coordinates
       },
-      properties: {}
+      properties: {
+        name: route.name || "Unnamed"
+      }
     });
   });
 };

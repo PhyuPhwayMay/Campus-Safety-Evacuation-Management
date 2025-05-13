@@ -4,10 +4,13 @@ import { app } from "./config";
 const db = getFirestore(app);
 
 //add function
-export const addRouteToFirestore = async (type, coords) => {
+export const addRouteToFirestore = async (type, coords, name) => {
   return await addDoc(collection(db, "routes"), {
     type,
     coordinates: JSON.stringify(coords),
+    name,
+    assignedTo: null,
+    status: "Pending",
     timestamp: new Date()
   });
 };
@@ -21,6 +24,9 @@ export const fetchRoute = async()=>{
     routes.push({
       id: doc.id,
       type: data.type,
+      name: data.name,
+      status: data.status,
+      assignedTo: data.assignedTo,
       coordinates: JSON.parse(data.coordinates),
     });
   });
