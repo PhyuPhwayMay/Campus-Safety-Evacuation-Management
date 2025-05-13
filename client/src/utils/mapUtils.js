@@ -78,3 +78,51 @@ export const renderRoutesInDraw = async (map, draw) => {
     });
   });
 };
+
+//for viewing labels in admin dashboard
+export const renderRouteLabels = async (map) => {
+  try {
+    const routes = await fetchRoute();
+
+    routes.forEach((route, index) => {
+      const sourceId = `label-source-${index}`;
+
+      const geojson = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: route.type === "linestring" ? "LineString" : "Polygon",
+              coordinates: route.coordinates
+            },
+            properties: {
+              name: route.name || `Route ${index + 1}`
+            }
+          }
+        ]
+      };
+
+      if (!map.getSource(sourceId)) {
+        map.addSource(sourceId, { type: "geojson", data: geojson });
+
+        map.addLayer({
+          id: `route-label-${index}`,
+          type: "symbol",
+          source: sourceId,
+          layout: {
+            "text-field": ["get", "name"],
+            "text-size": 14,
+            "text-anchor": "center",
+            "symbol-placement": route.type === "linestring" ? "line" : "point"
+          },
+          paint: {
+            "text-color": "#000000"
+          }
+        });
+      }
+    });
+  } catch (error) {
+    console.error("Error rendering route labels:", error);
+  }
+};
