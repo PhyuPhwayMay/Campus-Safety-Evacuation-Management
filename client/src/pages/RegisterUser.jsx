@@ -59,8 +59,11 @@ const RegisterUser = () => {
         <div>
           <label>Role:</label><br />
           <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="member">Member</option>
             <option value="admin">Admin</option>
+            <option value="marshal leader">Marshal Leader</option>
+            <option value="warden leader">Warden Leader</option>
+            <option value="marshal">Marshal</option>
+            <option value="warden">Warden</option>
           </select>
         </div>
         <div>
