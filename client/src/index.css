@@ -72,6 +72,10 @@ h2 {
   background-color: transparent;
 }
 
+.loading{
+  text-align: center;
+}
+
 th, td {
   padding-top: 10px;
   padding-bottom: 20px;

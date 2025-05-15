@@ -10,6 +10,7 @@ import MarshalLeaderDashboard from "./pages/MarshalLeaderDashboard";
 import './index.css';
 import AssignMarshal from "./pages/AssignMarshal";
 import ManageMarshal from "./pages/ManageMarshal";
+import MarshalDashboard from "./pages/MarshalDashboard";
 
 function App() {
   
@@ -24,6 +25,8 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/marshal" element={<MarshalDashboard />} />
+
           <Route 
             path="/register" 
             element={

@@ -1,7 +1,7 @@
 import { fetchRoute } from "../firebase/routeService";
 
 //For viewing only
-export const renderRoutesOnMap = async (map) => {
+export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
   try {
     const routes = await fetchRoute();
 
@@ -9,6 +9,8 @@ export const renderRoutesOnMap = async (map) => {
     routes.forEach((route, index) => {
       console.log("Rendering route:", route.name);
       const sourceId = `saved-route-${index}`;
+      const isAssigned = assignedRouteId && route.id === assignedRouteId;
+
       const geojson = {
         type: "FeatureCollection",
         features: [
@@ -35,8 +37,8 @@ export const renderRoutesOnMap = async (map) => {
           type: route.type === "linestring" ? "line" : "fill",
           source: sourceId,
           paint: route.type === "linestring"
-            ? { "line-color": "#ff0000", "line-width": 4 }
-            : { "fill-color": "#ff0000", "fill-opacity": 0.5 }
+            ? { "line-color": isAssigned? "#00FF00" : "#ff0000", "line-width": 4 }
+            : { "fill-color": isAssigned? "#00FF00" : "#ff0000", "fill-opacity": 0.5 }
         });
 
         //rendering the name of route
