@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 
 const RegisterUser = () => {
+  const [name, setName] = useState ("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("member");
@@ -18,6 +19,7 @@ const RegisterUser = () => {
 
     try {
       const response = await axios.post("http://localhost:5050/users/create-user", {
+        name,
         email,
         password,
         role,
@@ -29,6 +31,7 @@ const RegisterUser = () => {
       });
 
       alert("User created: " + response.data.uuid);
+      setName("");
       setEmail("");
       setPassword("");
       setIsApproved(false);
@@ -42,6 +45,10 @@ const RegisterUser = () => {
       <h2>Register New User (Admin Only)</h2>
       <form onSubmit={handleRegister}>
         <div>
+          <label>Name:</label><br />
+          <input type="name" value={name} onChange={(e) => setName(e.target.value)} required />
+        </div>
+        <div>
           <label>Email:</label><br />
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
@@ -52,8 +59,11 @@ const RegisterUser = () => {
         <div>
           <label>Role:</label><br />
           <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="member">Member</option>
             <option value="admin">Admin</option>
+            <option value="marshal leader">Marshal Leader</option>
+            <option value="warden leader">Warden Leader</option>
+            <option value="marshal">Marshal</option>
+            <option value="warden">Warden</option>
           </select>
         </div>
         <div>

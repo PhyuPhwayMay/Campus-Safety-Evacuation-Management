@@ -36,6 +36,9 @@ const Login = () => {
         if(role==="admin"){
           navigate("/admin");
         }
+        else if(role==="marshal leader"){
+          navigate("/marshalleader");
+        }
         else{
           navigate("/");
         }
@@ -47,7 +50,7 @@ const Login = () => {
 
   return (
     <form onSubmit={handleLogin} style={{ padding: "2rem" }}>
-      <h2>Admin Login</h2>
+      <h2>Login</h2>
       <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required />
       <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required />
       <button type="submit">Login</button>
