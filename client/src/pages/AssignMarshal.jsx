@@ -1,4 +1,4 @@
-import { getDocs, updateDoc, doc, collection } from "firebase/firestore";
+import { getDocs, updateDoc, doc, collection, setDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import { db } from "../firebase/routeService";
 import MarshalAssignTable from "../components/MarshalAssignTable";
@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 const AssignMarshal = () => {
     const [routes, setRoutes] = useState([]);
-    const [users, setUsers] = useState([]);
+    const [marshals, setMarshals] = useState([]);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -26,7 +26,7 @@ const AssignMarshal = () => {
             }));
 
             setRoutes(routesData);
-            setUsers(usersData);
+            setMarshals(usersData.filter(user => user.role === "marshal"));
         };
 
         fetchData();
@@ -35,11 +35,12 @@ const AssignMarshal = () => {
 
     //Function for assigning marshal
     const handleAssign = async (routeId, userId) => {
-        const userRef = doc(db, 'users', userId);
+        try{
+            const userRef = doc(db, 'users', userId);
         const routeRef = doc(db, 'routes', routeId);
 
         //checks if the user alrdy have assigned route
-        const user = users.find(u => u.id === userId);
+        const user = marshals.find(u => u.id === userId);
         if (user.assignedRoute) {
             alert("This marshal is already assigned.");
             return;
@@ -58,22 +59,37 @@ const AssignMarshal = () => {
             //Update assignedMarshal in routes table
             await updateDoc(routeRef, { assignedMarshal: updated });
 
+            //Create mission in Marshal mission collection
+            await setDoc(doc(db, "marshal_missions", `${routeId}_${userId}`), {
+                userId,
+                routeId,
+                status: "pending",
+                startedAt: null,
+                completedAt: null
+            });
+            alert("Route Assignment Successful.")
+
             setRoutes(prev => prev.map(r => r.id === routeId ? { ...r, assignedMarshal: updated } : r));
-            setUsers(prev => prev.map(u => u.id === userId ? { ...u, assignedRoute: routeId } : u));
+            setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: routeId } : m));
         }
+        }catch(error){
+            console.error("Assignment failed: ", error);
+            alert("Route Assignment Failed.")
+        }
+        
     };
 
 
     return (
         <div className="page">
             <div className="header">
-                <button className="btn btn-primary" onClick={()=>navigate("/marshalleader")}>Back to Marshal Leader Dashboard</button>
+                <button className="btn btn-primary" onClick={() => navigate("/marshalleader")}>Back to Marshal Leader Dashboard</button>
             </div>
             <div className="content">
                 <h2>Assign Marshals to Routes</h2>
                 <MarshalAssignTable
                     routes={routes}
-                    users={users.filter(u => u.role === 'marshal')}
+                    users={marshals}
                     onAssign={handleAssign}
                 />
             </div>

@@ -9,6 +9,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import MarshalLeaderDashboard from "./pages/MarshalLeaderDashboard";
 import './index.css';
 import AssignMarshal from "./pages/AssignMarshal";
+import ManageMarshal from "./pages/ManageMarshal";
 
 function App() {
   
@@ -55,6 +56,16 @@ function App() {
               </ProtectedRoute>
             } 
           />
+
+          <Route 
+            path="/manage-marshal" 
+            element={
+              <ProtectedRoute allowedRoles={['marshal leader']}>
+                <ManageMarshal />
+              </ProtectedRoute>
+            } 
+          />
+
         </Routes>
       </div>
   );

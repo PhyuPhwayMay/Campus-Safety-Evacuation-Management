@@ -7,8 +7,8 @@ const MarshalLeaderDashboard = () => {
         <div className="page">
             <h2>Marshal Leader Dashboard</h2>
             <div className="directory-header">
-                <Link to='/assign-marshal'>
-                Assign Marshals</Link>
+                <Link to='/assign-marshal'>Assign Marshals</Link>
+                <Link to='/manage-marshal'>Marshals List</Link>
             </div>
             <main className="map-wrapper">
                 <MapView />
