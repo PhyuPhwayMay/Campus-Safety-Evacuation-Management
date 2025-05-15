@@ -4,10 +4,12 @@ import { Link } from "react-router-dom";
 
 const MarshalLeaderDashboard = () => {
     return (
-        <div>
+        <div className="page">
             <h2>Marshal Leader Dashboard</h2>
-            <Link to='/assign-marshal'>
+            <div className="directory-header">
+                <Link to='/assign-marshal'>
                 Assign Marshals</Link>
+            </div>
             <main className="map-wrapper">
                 <MapView />
             </main>

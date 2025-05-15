@@ -23,8 +23,6 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/marshalleader" element={<MarshalLeaderDashboard />} />
-          <Route path="/assign-marshal" element={<AssignMarshal />} />
           <Route 
             path="/register" 
             element={
@@ -36,8 +34,24 @@ function App() {
           <Route 
             path="/admin" 
             element={
-              <ProtectedRoute allowedRoles={['admin']}>
+              <ProtectedRoute allowedRoles={['admin']} key={location.pathname}>
                 <AdminDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/marshalleader" 
+            element={
+              <ProtectedRoute allowedRoles={['marshal leader']} key={location.pathname}>
+                <MarshalLeaderDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/assign-marshal" 
+            element={
+              <ProtectedRoute allowedRoles={['marshal leader']}>
+                <AssignMarshal />
               </ProtectedRoute>
             } 
           />
