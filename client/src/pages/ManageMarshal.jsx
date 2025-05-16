@@ -63,11 +63,25 @@ const ManageMarshal = () => {
             const route = routes.find(r => r.id === routeId);
             const assigned = Array.isArray(route.assignedMarshal) ? route.assignedMarshal : [];
 
+            const coordinates = JSON.parse(route.coordinates);
+            const assignedPoints = assigned.map(mId => {
+                const mission = missions.find(m => m.userId === mId && m.routeId === routeId);
+                return mission?.assignedPoint;
+            }).filter(Boolean);
+
+            const unassignedPoint = coordinates.find(
+            point => !assignedPoints.some(ap => ap[0] === point[0] && ap[1] === point[1])
+        );
+
+        if (!unassignedPoint) {
+            alert("No unassigned points available in this route.");
+            return;
+        }
             if (!assigned.includes(userId)) {
                 const updatedMarshalList = [...assigned, userId];
 
                 //Update assignedRoute in users table
-                await updateDoc(userRef, { assignedRoute: routeId })
+                await updateDoc(userRef, { assignedRoute: routeId, assignedPoint: unassignedPoint })
 
                 //Update assignedMarshal in routes table
                 await updateDoc(routeRef, { assignedMarshal: updatedMarshalList });
@@ -76,14 +90,14 @@ const ManageMarshal = () => {
                 await setDoc(doc(db, "marshal_missions", `${routeId}_${userId}`), {
                     userId,
                     routeId,
+                    assignedPoint: unassignedPoint,
                     status: "Pending",
-                    startedAt: null,
                     completedAt: null
                 });
-                alert("Route Assignment Successful.")
+                alert("Point Assignment Successful.")
 
                 setRoutes(prev => prev.map(r => r.id === routeId ? { ...r, assignedMarshal: updatedMarshalList } : r));
-                setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: routeId } : m));
+                setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: routeId, assignedPoint: unassignedPoint } : m));
             }
         } catch (error) {
             console.error("Assignment failed: ", error);
@@ -126,6 +140,7 @@ const ManageMarshal = () => {
             </div>
             <div className="content">
                 <h2>Manage Marshals</h2>
+                <button>All Marshals Ready</button>
                 <ManageMarshalTable
                     routes={routes}
                     marshals={marshals}
