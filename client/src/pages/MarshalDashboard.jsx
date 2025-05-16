@@ -77,41 +77,43 @@ const MarshalDashboard = () => {
 
             // Wait for the map to load
             mapRef.current.on("load", () => {
+
+                const point = mission?.assignedPoint || user?.assignedPoint;
+
+                if (point) {
+                    new mapboxgl.Marker({ color: 'green' })
+                        .setLngLat(point)
+                        .setPopup(new mapboxgl.Popup().setText("Your Assigned Point"))
+                        .addTo(mapRef.current);
+                    mapRef.current.flyTo({ center: point, zoom: 17 });
+                }
                 if (user?.assignedRoute) {
                     renderRoutesOnMap(mapRef.current, user.assignedRoute);
-                } else {
-                    console.log("Map loaded but no assigned route yet");
                 }
             });
-        } else if (mapRef.current && user?.assignedRoute) {
-            // If map already exists and user is now available, call again
-            renderRoutesOnMap(mapRef.current, user.assignedRoute);
+        } else if (mapRef.current && (mission?.assignedPoint || user?.assignedPoint)) {
+            const point = mission?.assignedPoint || user?.assignedPoint;
+
+            new mapboxgl.Marker({ color: 'green' })
+                .setLngLat(point)
+                .setPopup(new mapboxgl.Popup().setText("Your Assigned Point"))
+                .addTo(mapRef.current);
+
+            mapRef.current.flyTo({ center: point, zoom: 17 });
+
+            if (user?.assignedRoute) {
+                renderRoutesOnMap(mapRef.current, user.assignedRoute);
+            }
         }
     }, [user]);
 
-    const handleStart = async () => {
+    //function for changing status
+    const handleReady = async () => {
         await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
-            status: "In Progress",
-            startedAt: new Date()
-        });
-        setMission(prev => ({ ...prev, status: "In Progress", startedAt: new Date() }));
-    }
-
-    const handleComplete = async () => {
-        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
-            status: "Completed",
+            status: "Ready",
             completedAt: new Date()
         });
-        setMission(prev => ({ ...prev, status: "Completed", completedAt: new Date() }));
-    }
-
-    const handleReset = async () => {
-        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
-            status: "Pending",
-            startedAt: null,
-            completedAt: null
-        });
-        setMission(prev => ({ ...prev, status: "Pending", startedAt: null, completedAt: null }));
+        setMission(prev => ({ ...prev, status: "Ready", completedAt: new Date() }));
     }
 
     return (
@@ -124,13 +126,13 @@ const MarshalDashboard = () => {
 
                 <p>{user?.role === "marshal" ? (
                     <>
-                        You are assigned as a <strong>marshal</strong>. Your mission is to <strong><i>GUIDE THE CROWD TO the SAFE ZONE</i></strong>. The route you are assigned is highlighted as <strong><i style={{color: 'green'}}>GREEN</i></strong> in the map.
+                        You are assigned as a <strong>marshal</strong>. Your mission is to <strong><i>GUIDE THE CROWD TO the SAFE ZONE</i></strong>. You are supposed to be at the <strong><i style={{ color: 'green' }}>assigned point; highlighted in GREEN</i></strong> in the map.
                     </>
                 ) : "Unknown Role"}</p>
 
-                {mission?.status === "Pending" && <button className="mission-btn" onClick={handleStart}>Start Mission</button>}
-                {mission?.status === "In Progress" && <button className="mission-btn" onClick={handleComplete}>Complete Mission</button>}
-                {mission?.status === "Completed" && <button className="mission-btn" onClick={handleReset}>Reset Mission</button>}
+                {mission?.status === "Pending" && <button className="mission-btn" onClick={handleReady}>Ready</button>}
+                {mission?.status === "Ready" && <p>Hurray! Please guide the crowd to the safe zone.</p>}
+                <button className="btn btn-primary" style={{backgroundColor: "red"}}>Need Help</button>
             </div>
 
 
