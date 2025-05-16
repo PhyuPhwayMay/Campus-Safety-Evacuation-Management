@@ -10,6 +10,7 @@ import MarshalLeaderDashboard from "./pages/MarshalLeaderDashboard";
 import './index.css';
 import AssignMarshal from "./pages/AssignMarshal";
 import ManageMarshal from "./pages/ManageMarshal";
+import MarshalDashboard from "./pages/MarshalDashboard";
 
 function App() {
   
@@ -24,6 +25,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+
           <Route 
             path="/register" 
             element={
@@ -62,6 +64,15 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['marshal leader']}>
                 <ManageMarshal />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/marshal" 
+            element={
+              <ProtectedRoute allowedRoles={['marshal']}>
+                <MarshalDashboard />
               </ProtectedRoute>
             } 
           />

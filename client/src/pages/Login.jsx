@@ -39,6 +39,9 @@ const Login = () => {
         else if(role==="marshal leader"){
           navigate("/marshalleader");
         }
+        else if (role === "marshal"){
+          navigate('/marshal');
+        }
         else{
           navigate("/");
         }
