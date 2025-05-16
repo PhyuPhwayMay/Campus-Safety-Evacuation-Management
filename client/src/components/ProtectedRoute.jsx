@@ -6,7 +6,8 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   const role = localStorage.getItem("role");
   const roleRedirect = {
     admin: "/admin",
-    "marshal leader": "/marshalleader"
+    "marshal leader": "/marshalleader",
+    "marshal": "/marshal"
   }
   console.log(role);
 

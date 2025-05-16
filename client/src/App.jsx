@@ -25,7 +25,6 @@ function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/marshal" element={<MarshalDashboard />} />
 
           <Route 
             path="/register" 
@@ -65,6 +64,15 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['marshal leader']}>
                 <ManageMarshal />
+              </ProtectedRoute>
+            } 
+          />
+
+          <Route 
+            path="/marshal" 
+            element={
+              <ProtectedRoute allowedRoles={['marshal']}>
+                <MarshalDashboard />
               </ProtectedRoute>
             } 
           />
