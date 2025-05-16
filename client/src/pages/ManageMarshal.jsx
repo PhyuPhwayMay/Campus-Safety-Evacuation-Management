@@ -76,7 +76,7 @@ const ManageMarshal = () => {
                 await setDoc(doc(db, "marshal_missions", `${routeId}_${userId}`), {
                     userId,
                     routeId,
-                    status: "pending",
+                    status: "Pending",
                     startedAt: null,
                     completedAt: null
                 });

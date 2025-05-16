@@ -72,8 +72,15 @@ h2 {
   background-color: transparent;
 }
 
-.loading{
+p{
   text-align: center;
+}
+
+.user-info{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 
 th, td {
@@ -88,6 +95,14 @@ th, td {
   padding: 0.6em 1.2em;
   border: none;
   cursor: pointer;
+}
+
+.mission-btn{
+  border-radius: 8px;
+  padding: 0.6em 1.2em;
+  border: none;
+  cursor: pointer;
+  align-self: center !important;
 }
 
 button {

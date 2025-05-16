@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import mapboxgl from 'mapbox-gl';
 import { auth } from "../firebase/config";
-import { doc, getDoc, getDocs, collection } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, updateDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { db } from "../firebase/routeService";
 import { renderRoutesOnMap } from '../utils/mapUtils';
@@ -89,16 +89,54 @@ const MarshalDashboard = () => {
         }
     }, [user]);
 
+    const handleStart = async () => {
+        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
+            status: "In Progress",
+            startedAt: new Date()
+        });
+        setMission(prev => ({ ...prev, status: "In Progress", startedAt: new Date() }));
+    }
+
+    const handleComplete = async () => {
+        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
+            status: "Completed",
+            completedAt: new Date()
+        });
+        setMission(prev => ({ ...prev, status: "Completed", completedAt: new Date() }));
+    }
+
+    const handleReset = async () => {
+        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
+            status: "Pending",
+            startedAt: null,
+            completedAt: null
+        });
+        setMission(prev => ({ ...prev, status: "Pending", startedAt: null, completedAt: null }));
+    }
+
     return (
         <div>
-            {!user ? (
-                <p className="loading">Loading ... Please wait</p>
-            ) : (
-                <>
-                    <h2>Welcome {user.role} {user.name}</h2>
-                    <div ref={mapContainer} style={{ height: "500px", marginTop: "20px" }}></div>
-                </>
-            )}
+
+            <h2>{user ? `Welcome ${user.role} ${user.name}` : "Loading user..."}</h2>
+            <div className="user-info">
+                <p><strong>Assigned Route:</strong> {assignedRoute?.name || "Not Assigned"} </p>
+                <p><strong>Status:</strong> {mission?.status || "Loading..."}</p>
+
+                <p>{user?.role === "marshal" ? (
+                    <>
+                        You are assigned as a <strong>marshal</strong>. Your mission is to <strong><i>GUIDE THE CROWD TO the SAFE ZONE</i></strong>. The route you are assigned is highlighted as <strong><i style={{color: 'green'}}>GREEN</i></strong> in the map.
+                    </>
+                ) : "Unknown Role"}</p>
+
+                {mission?.status === "Pending" && <button className="mission-btn" onClick={handleStart}>Start Mission</button>}
+                {mission?.status === "In Progress" && <button className="mission-btn" onClick={handleComplete}>Complete Mission</button>}
+                {mission?.status === "Completed" && <button className="mission-btn" onClick={handleReset}>Reset Mission</button>}
+            </div>
+
+
+            <div ref={mapContainer} style={{ height: "500px", marginTop: "20px" }}></div>
+
+
         </div>
     )
 }
