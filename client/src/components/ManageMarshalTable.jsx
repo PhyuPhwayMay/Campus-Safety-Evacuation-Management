@@ -20,7 +20,8 @@ const ManageMarshalTable = ({ routes, marshals, missions, onAssign, onUnassign }
     //setting color based on status
     const setStatusColor = (status) => {
         if (status === "Ready") return "green";
-        if (status === "Pending") return "red";
+        if (status === "Need Assistance") return "red";
+        if (status === "Pending") return "orange";
         return "gray";
     }
 

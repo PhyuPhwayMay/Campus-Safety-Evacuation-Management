@@ -116,6 +116,13 @@ const MarshalDashboard = () => {
         setMission(prev => ({ ...prev, status: "Ready", completedAt: new Date() }));
     }
 
+    const handleHelp = async () => {
+        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
+            status: "Need Assistance",
+        });
+        setMission(prev => ({ ...prev, status: "Need Assistance", completedAt: new Date() }));
+    }
+
     return (
         <div>
 
@@ -130,9 +137,9 @@ const MarshalDashboard = () => {
                     </>
                 ) : "Unknown Role"}</p>
 
-                {mission?.status === "Pending" && <button className="mission-btn" onClick={handleReady}>Ready</button>}
+                {(mission?.status === "Pending" || mission?.status ==="Need Assistance") && <button className="mission-btn" onClick={handleReady}>Ready</button>}
                 {mission?.status === "Ready" && <p>Hurray! Please guide the crowd to the safe zone.</p>}
-                <button className="btn btn-primary" style={{backgroundColor: "red"}}>Need Help</button>
+                <button className="btn btn-primary" style={{backgroundColor: "red"}} onClick={handleHelp}>Need Help</button>
             </div>
 
 
