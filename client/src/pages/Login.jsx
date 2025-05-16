@@ -9,7 +9,7 @@ import axios from "axios";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate(); // ✅ required to redirect
+  const navigate = useNavigate(); 
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -20,7 +20,7 @@ const Login = () => {
       console.log(token);
       localStorage.setItem("token", token);
       
-      //retrieving role of the user from database
+      
       const q = query(collection(db, 'users'), where ("email", "==", user.email));
       const querySnapshot = await getDocs(q);
 
