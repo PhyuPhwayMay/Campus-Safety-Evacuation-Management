@@ -132,6 +132,26 @@ const ManageMarshal = () => {
 
     }
 
+    const handleAllReady = async () => {
+        const snapshot = await getDocs(collection(db, "marshal_missions"));
+        const allReady = snapshot.docs.every(doc => doc.data().status === "Ready");
+
+        if (allReady) {
+            await fetch("http://localhost:5050/notifyAdmin", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: "All Marshals Ready",
+                    body: "All marshals have reached their assigned points."
+                })
+            })
+            alert("Admin has been Notified.")
+        }
+        else {
+            alert("Please double check. Not all marshals are ready yet.")
+        }
+    }
+
 
     return (
         <div className="page">
@@ -140,7 +160,7 @@ const ManageMarshal = () => {
             </div>
             <div className="content">
                 <h2>Manage Marshals</h2>
-                <button>All Marshals Ready</button>
+                <button onClick={handleAllReady}>All Marshals Ready</button>
                 <ManageMarshalTable
                     routes={routes}
                     marshals={marshals}

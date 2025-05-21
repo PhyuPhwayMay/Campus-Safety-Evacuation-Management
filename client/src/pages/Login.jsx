@@ -32,6 +32,12 @@ const Login = () => {
         localStorage.setItem("role", role);
         console.log("User role: ", role);
 
+        if (role === "admin") {
+          await subscribeTopic("admin");
+        } else {
+          await subscribeTopic("simulation");
+        }
+
         alert("Login successful!");
 
         if (role === "admin") {
