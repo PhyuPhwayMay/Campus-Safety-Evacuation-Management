@@ -70,13 +70,13 @@ const ManageMarshal = () => {
             }).filter(Boolean);
 
             const unassignedPoint = coordinates.find(
-            point => !assignedPoints.some(ap => ap[0] === point[0] && ap[1] === point[1])
-        );
+                point => !assignedPoints.some(ap => ap[0] === point[0] && ap[1] === point[1])
+            );
 
-        if (!unassignedPoint) {
-            alert("No unassigned points available in this route.");
-            return;
-        }
+            if (!unassignedPoint) {
+                alert("No unassigned points available in this route.");
+                return;
+            }
             if (!assigned.includes(userId)) {
                 const updatedMarshalList = [...assigned, userId];
 

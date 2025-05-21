@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import {collection, query, where, getDocs} from 'firebase/firestore';
-import {db} from '../firebase/routeService';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../firebase/routeService';
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase/config";
+import { subscribeTopic } from "../utils/subscribeTopic";
 import axios from "axios";
 
 const Login = () => {
@@ -19,12 +20,12 @@ const Login = () => {
       const token = await user.getIdToken();
       console.log(token);
       localStorage.setItem("token", token);
-      
+
       //retrieving role of the user from database
-      const q = query(collection(db, 'users'), where ("email", "==", user.email));
+      const q = query(collection(db, 'users'), where("email", "==", user.email));
       const querySnapshot = await getDocs(q);
 
-      if(!querySnapshot.empty){
+      if (!querySnapshot.empty) {
         const userData = querySnapshot.docs[0].data();
         const role = userData.role;
 
@@ -33,16 +34,16 @@ const Login = () => {
 
         alert("Login successful!");
 
-        if(role==="admin"){
+        if (role === "admin") {
           navigate("/admin");
         }
-        else if(role==="marshal leader"){
+        else if (role === "marshal leader") {
           navigate("/marshalleader");
         }
-        else if (role === "marshal"){
+        else if (role === "marshal") {
           navigate('/marshal');
         }
-        else{
+        else {
           navigate("/");
         }
       }
