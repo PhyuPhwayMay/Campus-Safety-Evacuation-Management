@@ -4,7 +4,7 @@ import MapboxDraw from "@mapbox/mapbox-gl-draw";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
-import { renderRoutesInDraw, renderRouteLabels } from "../utils/mapUtils";
+import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels } from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
@@ -41,6 +41,8 @@ const AdminDashboard = () => {
     map.on("load", async () => {
       await renderRoutesInDraw(map, draw);
       await renderRouteLabels(map);
+      await renderBlockInDraw(map, draw);
+      await renderBlockLabels(map);
     });
 
     // Get coordinates on draw create

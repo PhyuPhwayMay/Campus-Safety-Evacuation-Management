@@ -4,7 +4,7 @@ import { auth } from "../firebase/config";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { db } from "../firebase/routeService";
-import { renderRoutesOnMap } from '../utils/mapUtils';
+import {renderBlockOnMap } from '../utils/mapUtils';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
@@ -61,7 +61,7 @@ const WardenDashboard = () => {
 
   useEffect(() => {
     if (mapRef.current && user?.assignedRoute) {
-      renderRoutesOnMap(mapRef.current, userId); 
+      renderBlockOnMap(mapRef.current, userId); 
     }
   }, [user]);
 
