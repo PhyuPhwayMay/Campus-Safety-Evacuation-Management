@@ -33,18 +33,20 @@ const Login = () => {
 
         alert("Login successful!");
 
-        if(role==="admin"){
-          navigate("/admin");
-        }
-        else if(role==="marshal leader"){
-          navigate("/marshalleader");
-        }
-        else if (role === "marshal"){
-          navigate('/marshal');
-        }
-        else{
-          navigate("/");
-        }
+        if (role === "admin") {
+  navigate("/admin");
+} else if (role === "marshal leader") {
+  navigate("/marshalleader");
+} else if (role === "warden leader") {
+  navigate("/wardenleader");
+} else if (role === "marshal") {
+  navigate("/marshal");
+} else if (role === "warden") {
+  navigate("/warden");
+} else {
+  navigate("/");
+}
+
       }
     } catch (err) {
       alert("Login failed: " + err.message);

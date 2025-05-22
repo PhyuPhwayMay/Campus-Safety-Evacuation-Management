@@ -7,7 +7,9 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   const roleRedirect = {
     admin: "/admin",
     "marshal leader": "/marshalleader",
-    "marshal": "/marshal"
+    "warden leader":"/wardenleader",
+    "marshal": "/marshal",
+    "warden":"/warden"
   }
   console.log(role);
 
