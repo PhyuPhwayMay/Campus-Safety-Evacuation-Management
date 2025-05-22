@@ -4,7 +4,7 @@ import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase/routeService';
 import { useNavigate } from "react-router-dom";
 import { auth } from "../firebase/config";
-import { subscribeTopic } from "../utils/subscribeTopic";
+import { subscribeTopic, unsubscribeTopic } from "../utils/subscribeTopic";
 import axios from "axios";
 
 const Login = () => {
@@ -33,7 +33,8 @@ const Login = () => {
         console.log("User role: ", role);
 
         if (role === "admin") {
-          await subscribeTopic("admin");
+          await unsubscribeTopic("simulation");
+          await subscribeTopic("admin", true);
         } else {
           await subscribeTopic("simulation");
         }

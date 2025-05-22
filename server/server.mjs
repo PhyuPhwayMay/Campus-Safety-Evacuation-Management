@@ -33,6 +33,23 @@ app.post("/subscribeToTopic", async (req, res) => {
   }
 });
 
+//Unsubscribe to topic
+app.post("/unsubscribeFromTopic", async (req, res) => {
+  const { token, topic } = req.body;
+  console.log(`[Unsubscribe Request] token=${token} topic=${topic}`);
+
+  if (!token || !topic) return res.status(400).send("Missing token or topic");
+
+  try {
+    const response = await admin.messaging().unsubscribeFromTopic(token, topic);
+    console.log("Unsubscribe response:", response);
+    res.status(200).json({ message: `Unsubscribed to ${topic}`, response });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Unsubscription failed");
+  }
+});
+
 //Notify admin
 app.post("/notifyAdmin", async (req, res) => {
   const { title, body } = req.body;
@@ -58,6 +75,15 @@ app.post("/startSimulation", async (req, res) => {
       notification: { title, body },
       topic: "simulation"
     });
+
+    const marshal_missions = await admin.firestore().collection("marshal_missions").get();
+
+    for (const doc of marshal_missions.docs){
+      await doc.ref.update({
+        status: "Pending",
+        completedAt: null
+      })
+    }
     res.status(200).send("Simulation started");
   } catch (error) {
     console.error(error);

@@ -6,7 +6,7 @@ import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
 import { renderRoutesInDraw, renderRouteLabels } from "../utils/mapUtils";
 
-mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw'; 
+mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
 const AdminDashboard = () => {
   const mapRef = useRef(null);
@@ -37,7 +37,7 @@ const AdminDashboard = () => {
     drawRef.current = draw;
 
     //Load saved routes
-    map.on("load", async()=>{
+    map.on("load", async () => {
       await renderRoutesInDraw(map, draw);
       await renderRouteLabels(map);
     });
@@ -48,7 +48,7 @@ const AdminDashboard = () => {
       const type = e.features[0].geometry.type;
       const name = prompt("Enter a name for this route: ")
 
-      if(!name) return;
+      if (!name) return;
 
       try {
         await addRouteToFirestore(type.toLowerCase(), coords, name);
@@ -56,7 +56,7 @@ const AdminDashboard = () => {
       } catch (error) {
         alert("Failed to save route.");
         console.error("Error saving route:", error);
-      }  
+      }
     });
 
     //for updating route
@@ -81,9 +81,21 @@ const AdminDashboard = () => {
     mapRef.current = map;
   }, []);
 
+  const startSimulation = async () => {
+    await fetch("http://localhost:5050/startSimulation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: "Evacuation Simulation Started",
+        body: "The campus evacuation simulation has started. Please complete your assigned task."
+      })
+    })
+    alert("Everyone has been notified about simulation.")
+  }
   return (
     <div>
       <h2 style={{ padding: "1rem" }}>Admin Route Management</h2>
+      <button onClick={startSimulation}>Start Simulation</button>
       <div id="admin-map" style={{ width: "100%", height: "80vh" }} />
     </div>
   );
