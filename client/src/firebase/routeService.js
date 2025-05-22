@@ -1,4 +1,4 @@
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, deleteField } from "firebase/firestore";
 import { app } from "./config";
 
 const db = getFirestore(app);
@@ -29,19 +29,69 @@ export const fetchRoute = async () => {
   return routes;
 };
 
+//function for updating routes
 export const updateRoute = async (id, type, coords) => {
   await updateDoc(doc(db, "routes", id), {
     type,
     coordinates: JSON.stringify(coords),
     timestamp: new Date()
   });
+
+  const missions = await getDocs(collection(db, "marshal_missions"));
+  const relatedMissions = missions.docs.filter(doc => doc.data().routeId === id);
+
+  for (const mission of relatedMissions) {
+    const { assignedIndex, userId } = mission.data();
+
+    //for case where the coordinates got lesser
+    if (assignedIndex >= coords.length) {
+      await updateDoc(doc(db, "marshal_missions", mission.id), {
+        assignedPoint: null
+      });
+      await updateDoc(doc(db, "users", userId), {
+        assignedRoute: null,
+        assignedIndex: null,
+        assignedPoint: null
+      });
+      continue;
+    }
+
+    const point = coords[assignedIndex];
+
+    await updateDoc(doc(db, "marshal_missions", mission.id), {
+      assignedPoint: point,
+      coordinates: deleteField()
+    });
+
+    await updateDoc(doc(db, "users", userId), {
+      assignedPoint: point
+    })
+  }
+
+
 };
 
+//function for deleting routes
 export const deleteRoute = async (id) => {
+
+  const missions = await getDocs(collection(db, "marshal_missions"));
+  const relatedMissions = missions.docs.filter(doc => doc.data().routeId === id);
+
+  for (const mission of relatedMissions){
+    const {userId} = mission.data();
+
+    await updateDoc(doc(db, "users", userId), {
+      assignedRoute: null,
+      assignedIndex: null,
+      assignedPoint: null
+    })
+
+    await deleteDoc(doc(db, "marshal_missions", mission.id));
+  }
   await deleteDoc(doc(db, "routes", id));
 };
 
-// 🔹 SECTORS 
+//SECTORS 
 export const addSectorToFirestore = async (name, coords) => {
   return await addDoc(collection(db, "sectors"), {
     name,
