@@ -13,6 +13,13 @@ import ManageMarshal from "./pages/ManageMarshal";
 import MarshalDashboard from "./pages/MarshalDashboard";
 import { onMessage } from "firebase/messaging";
 import { auth, messaging } from "./firebase/config";
+import WardenLeaderDashboard from './pages/WardenLeaderDashboard';
+import AssignWarden from './pages/AssignWarden';
+import ManageWarden from './pages/ManageWarden';
+import WardenDashboard from "./pages/WardenDashboard";
+import MissionMonitor from './pages/MissionMonitor';
+
+
 
 function App() {
   
@@ -78,6 +85,49 @@ function App() {
               </ProtectedRoute>
             } 
           />
+          <Route 
+  path="/wardenleader" 
+  element={
+    <ProtectedRoute allowedRoles={['warden leader']}>
+      <WardenLeaderDashboard />
+    </ProtectedRoute>
+  }
+/>
+
+<Route 
+  path="/assign-warden" 
+  element={
+    <ProtectedRoute allowedRoles={['warden leader']}>
+      <AssignWarden />
+    </ProtectedRoute>
+  }
+/>
+
+<Route 
+  path="/manage-warden" 
+  element={
+    <ProtectedRoute allowedRoles={['warden leader']}>
+      <ManageWarden />
+    </ProtectedRoute>
+  }
+/>
+<Route 
+  path="/warden" 
+  element={
+    <ProtectedRoute allowedRoles={['warden']}>
+      <WardenDashboard />
+    </ProtectedRoute>
+  }
+/>
+<Route 
+  path="/mission-monitor" 
+  element={
+    <ProtectedRoute allowedRoles={['admin', 'warden leader', 'marshal leader']}>
+      <MissionMonitor />
+    </ProtectedRoute>
+  }
+/>
+
 
         </Routes>
       </div>

@@ -1,7 +1,6 @@
 import React from 'react';
 import MapView from '../components/MapView';
-import '../css/Home.css'; // We'll add this for styling
-
+import '../css/Home.css'; 
 const Home = () => {
   return (
     <div className="home-container">

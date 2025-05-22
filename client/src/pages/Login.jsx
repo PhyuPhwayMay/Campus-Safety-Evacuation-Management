@@ -10,7 +10,7 @@ import axios from "axios";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate(); // ✅ required to redirect
+  const navigate = useNavigate(); 
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -21,8 +21,10 @@ const Login = () => {
       console.log(token);
       localStorage.setItem("token", token);
 
+
       //retrieving role of the user from database
       const q = query(collection(db, 'users'), where("email", "==", user.email));
+
       const querySnapshot = await getDocs(q);
 
       if (!querySnapshot.empty) {
@@ -42,17 +44,21 @@ const Login = () => {
         alert("Login successful!");
 
         if (role === "admin") {
-          navigate("/admin");
-        }
-        else if (role === "marshal leader") {
-          navigate("/marshalleader");
-        }
-        else if (role === "marshal") {
-          navigate('/marshal');
-        }
-        else {
-          navigate("/");
-        }
+
+
+  navigate("/admin");
+} else if (role === "marshal leader") {
+  navigate("/marshalleader");
+} else if (role === "warden leader") {
+  navigate("/wardenleader");
+} else if (role === "marshal") {
+  navigate("/marshal");
+} else if (role === "warden") {
+  navigate("/warden");
+} else {
+  navigate("/");
+}
+
       }
     } catch (err) {
       alert("Login failed: " + err.message);
