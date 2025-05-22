@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link , useLocation} from "react-router-dom";
 import "../css/Navbar.css";
+import { deleteToken } from "firebase/messaging";
+import { messaging } from "../firebase/config";
 
 const Navbar = () => {
 
@@ -15,8 +17,9 @@ const Navbar = () => {
   }, [location]);
 
   //Handle Log out
-  const handleLogOut = () => {
+  const handleLogOut =async () => {
     localStorage.clear();
+    await deleteToken(messaging);
     setIsLoggedIn(false);
     navigate("/");
   }

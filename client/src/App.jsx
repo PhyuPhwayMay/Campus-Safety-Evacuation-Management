@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { Router, Routes, Route, useLocation} from "react-router-dom";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -11,6 +11,8 @@ import './index.css';
 import AssignMarshal from "./pages/AssignMarshal";
 import ManageMarshal from "./pages/ManageMarshal";
 import MarshalDashboard from "./pages/MarshalDashboard";
+import { onMessage } from "firebase/messaging";
+import { auth, messaging } from "./firebase/config";
 import WardenLeaderDashboard from './pages/WardenLeaderDashboard';
 import AssignWarden from './pages/AssignWarden';
 import ManageWarden from './pages/ManageWarden';
@@ -18,11 +20,12 @@ import WardenDashboard from "./pages/WardenDashboard";
 import MissionMonitor from './pages/MissionMonitor';
 
 
+
 function App() {
   
   const location = useLocation();
   const noNavBar = ["/login", "/register"];
-  
+
   return (
     
       <div>
