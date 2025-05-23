@@ -1,5 +1,5 @@
 import express from "express";
-import { auth, db } from "../firebase/admin.mjs";
+import { admin, auth, db } from "../firebase/admin.mjs";
 import isAdmin from "../middleware/checkAuth.mjs";
 
 const router = express.Router();
@@ -69,6 +69,15 @@ router.delete("/delete-user/:userId", isAdmin, async (req, res) => {
             const deleteMission = missions.docs.map(doc => doc.ref.delete());
             await Promise.all(deleteMission);
         }
+
+        //Removing user from assignedMarshal if have
+        const routes=await db.collection("routes").where("assignedMarshal", "array-contains", userId).get();
+        const unassignMarshal = routes.docs.map(doc=>
+            doc.ref.update({
+                   assignedMarshal:admin.firestore.FieldValue.arrayRemove(userId)
+            })
+        );
+        await Promise.all(unassignMarshal);
 
         await db.collection("users").doc(userId).delete();
 
