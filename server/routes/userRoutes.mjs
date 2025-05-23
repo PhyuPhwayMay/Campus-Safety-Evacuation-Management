@@ -45,4 +45,39 @@ router.post("/create-user", isAdmin, async (req, res) => {
     }
 });
 
+//delete user route
+router.delete("/delete-user/:userId", isAdmin, async (req, res) => {
+    const {userId} = req.params;
+
+    try{
+        //checking if this is a valid user id
+        const userDoc = await db.collection("users").doc(userId).get();
+        if(!userDoc.exists){
+            return res.status(404).json({error: "User not found."})
+        }
+
+        const userData = userDoc.data();
+        const role = userData?.role;
+
+        //check role to delete mission data accordingly
+        if(role === "marshal"){
+            const missions = await db.collection("marshal_missions").where("userId", "==", userId).get();
+            const deleteMission = missions.docs.map(doc => doc.ref.delete());
+            await Promise.all(deleteMission);
+        }else if(role === "warden"){
+            const missions = await db.collection("warden_missions").where("userId", "==", userId).get();
+            const deleteMission = missions.docs.map(doc => doc.ref.delete());
+            await Promise.all(deleteMission);
+        }
+
+        await db.collection("users").doc(userId).delete();
+
+        await auth.deleteUser(userId);
+
+        res.status(200).json({message: "User and related data are deleted."})
+    }catch(error){
+        console.log("Error deleting user: ", error);
+        res.status(500).json({error: error.message});
+    }
+})
 export default router;

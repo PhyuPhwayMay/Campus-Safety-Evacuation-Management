@@ -5,6 +5,7 @@ import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
 import { addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
 import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels } from "../utils/mapUtils";
+import { useNavigate } from "react-router-dom";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
@@ -12,6 +13,7 @@ mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uM
 const AdminDashboard = () => {
   const mapRef = useRef(null);
   const drawRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (mapRef.current) return;
@@ -99,6 +101,7 @@ const AdminDashboard = () => {
     <div>
       <h2 style={{ padding: "1rem" }}>Admin Route Management</h2>
       <button onClick={startSimulation}>Start Simulation</button>
+      <button onClick={() => navigate("/manage-user")}>Manage Users</button>
       <div id="admin-map" style={{ width: "100%", height: "80vh" }} />
     </div>
   );
