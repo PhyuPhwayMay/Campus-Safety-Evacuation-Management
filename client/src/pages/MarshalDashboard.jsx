@@ -116,6 +116,7 @@ const MarshalDashboard = () => {
         setMission(prev => ({ ...prev, status: "Ready", completedAt: new Date() }));
     }
 
+    //function for changing status for help
     const handleHelp = async () => {
         await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
             status: "Need Assistance",

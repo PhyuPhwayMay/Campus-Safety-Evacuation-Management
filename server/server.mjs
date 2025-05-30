@@ -77,6 +77,7 @@ app.post("/startSimulation", async (req, res) => {
     });
 
     const marshal_missions = await admin.firestore().collection("marshal_missions").get();
+    const warden_missions = await admin.firestore().collection("warden_missions").get();
 
     for (const doc of marshal_missions.docs){
       await doc.ref.update({
@@ -84,6 +85,14 @@ app.post("/startSimulation", async (req, res) => {
         completedAt: null
       })
     }
+
+    for (const doc of warden_missions.docs){
+      await doc.ref.update({
+        status: "Pending",
+        completedAt: null
+      })
+    }
+    
     res.status(200).send("Simulation started");
   } catch (error) {
     console.error(error);
