@@ -26,8 +26,8 @@ export const renderBlockOnMap = async (map, currentUserId = null) => {
               coordinates: JSON.parse(sector.coordinates)
             },
             properties: {
-              name: sector.name || `Sector ${index + 1}`,
-              status
+              name: `${sector.name} (Level ${sector.level || "All"})`,
+              status: status
             }
           }
         ]
@@ -44,11 +44,11 @@ export const renderBlockOnMap = async (map, currentUserId = null) => {
             "fill-color": [
               "match",
               ["get", "status"],
-              "In Progress", "#00FF00",      // green
-              "Help Needed", "#0000FF",       // blue
-              "Completed", "#999999",         // gray
-              "Pending", "#FF0000",           // red
-              "#FF0000"                       // fallback
+              "In Progress", "#00FF00",     // Green
+              "Help Needed", "#0000FF",      // Blue
+              "Completed", "#999999",        // Gray
+              "Pending", "#FF0000",          // Red
+              "#FF0000"                      // Default
             ],
             "fill-opacity": 0.5
           }
@@ -73,6 +73,7 @@ export const renderBlockOnMap = async (map, currentUserId = null) => {
     console.error("Error rendering sectors on map:", error);
   }
 };
+
 // Admin edit mode: allows drawing sectors
 export const renderBlockInDraw = async (map, draw) => {
   const snap = await getDocs(collection(db, "sectors"));
@@ -87,13 +88,13 @@ export const renderBlockInDraw = async (map, draw) => {
         coordinates: JSON.parse(sector.coordinates)
       },
       properties: {
-        name: sector.name || "Unnamed"
+        name: `${sector.name} (Level ${sector.level || "All"})`
       }
     });
   });
 };
 
-// View sector names only 
+// View sector names only
 export const renderBlockLabels = async (map) => {
   try {
     const snap = await getDocs(collection(db, "sectors"));
@@ -112,7 +113,7 @@ export const renderBlockLabels = async (map) => {
               coordinates: JSON.parse(sector.coordinates)
             },
             properties: {
-              name: sector.name || `Sector ${index + 1}`
+              name: `${sector.name} (Level ${sector.level || "All"})`
             }
           }
         ]
@@ -141,16 +142,12 @@ export const renderBlockLabels = async (map) => {
   }
 };
 
-
-
-//For viewing only
+// Render evacuation routes (marshal only)
 export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
   try {
     const routes = await fetchRoute();
 
-    //turning the data into geojson
     routes.forEach((route, index) => {
-      console.log("Rendering route:", route.name);
       const sourceId = `saved-route-${index}`;
       const isAssigned = assignedRouteId && route.id === assignedRouteId;
 
@@ -170,21 +167,18 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
         ]
       };
 
-      //checks to avoid duplicate sourceId
       if (!map.getSource(sourceId)) {
         map.addSource(sourceId, { type: "geojson", data: geojson });
 
-        //adding layer to render the route data
         map.addLayer({
           id: `route-layer-${index}`,
           type: route.type === "linestring" ? "line" : "fill",
           source: sourceId,
           paint: route.type === "linestring"
-            ? { "line-color": isAssigned? "#00FF00" : "#ff0000", "line-width": 4 }
-            : { "fill-color": isAssigned? "#00FF00" : "#ff0000", "fill-opacity": 0.5 }
+            ? { "line-color": isAssigned ? "#00FF00" : "#FF0000", "line-width": 4 }
+            : { "fill-color": isAssigned ? "#00FF00" : "#FF0000", "fill-opacity": 0.5 }
         });
 
-        //rendering the name of route
         map.addLayer({
           id: `route-label-${index}`,
           type: "symbol",
@@ -193,7 +187,7 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
             "text-field": ["get", "name"],
             "text-size": 14,
             "text-anchor": "center",
-            "symbol-placement": "line"
+            "symbol-placement": route.type === "linestring" ? "line" : "point"
           },
           paint: {
             "text-color": "#000000"
@@ -206,7 +200,6 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
   }
 };
 
-//for view, editing, deleting
 export const renderRoutesInDraw = async (map, draw) => {
   const routes = await fetchRoute();
   routes.forEach((route) => {
@@ -224,11 +217,9 @@ export const renderRoutesInDraw = async (map, draw) => {
   });
 };
 
-//for viewing labels in admin dashboard
 export const renderRouteLabels = async (map) => {
   try {
     const routes = await fetchRoute();
-
     routes.forEach((route, index) => {
       const sourceId = `label-source-${index}`;
 
