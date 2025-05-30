@@ -4,7 +4,7 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
   const getSectorName = (sectorId) => {
     if (!sectors || sectors.length === 0 || !sectorId) return "None";
     const sector = sectors.find(s => s.id === sectorId);
-    return sector?.name || "None";
+    return sector ? `${sector.name} (Level ${sector.level || "All"})` : "None";
   };
 
   const getMissionStatus = (userId, sectorId) => {
@@ -62,7 +62,7 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
                       <option value="" disabled>Select Sector</option>
                       {sectors.map(sector => (
                         <option key={sector.id} value={sector.id}>
-                          {sector.name}
+                          {sector.name} (Level {sector.level || "All"})
                         </option>
                       ))}
                     </select>

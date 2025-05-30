@@ -8,6 +8,7 @@ const WardenAssignTable = ({ sectors, users, onAssign }) => {
       <thead>
         <tr>
           <th>Sector / Block</th>
+          <th>Level</th>
           <th>Assigned Wardens</th>
           <th>Assign</th>
         </tr>
@@ -16,6 +17,7 @@ const WardenAssignTable = ({ sectors, users, onAssign }) => {
         {sectors.map(sector => (
           <tr key={sector.id}>
             <td>{sector.name}</td>
+            <td>{sector.level || 'All'}</td>
             <td>
               {(sector.assignedWarden || []).map(uid => {
                 const user = users.find(u => u.id === uid);

@@ -1,9 +1,19 @@
-import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, deleteField } from "firebase/firestore";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  getDoc,
+  updateDoc,
+  deleteDoc,
+  deleteField 
+} from "firebase/firestore";
 import { app } from "./config";
 
 const db = getFirestore(app);
 
-// ROUTES 
+// ROUTES
 export const addRouteToFirestore = async (type, coords, name) => {
   return await addDoc(collection(db, "routes"), {
     type,
@@ -91,13 +101,16 @@ export const deleteRoute = async (id) => {
   await deleteDoc(doc(db, "routes", id));
 };
 
-//SECTORS 
-export const addSectorToFirestore = async (name, coords) => {
+
+// SECTORS (used for warden)
+export const addSectorToFirestore = async (name, coords, level) => {
+
   return await addDoc(collection(db, "sectors"), {
     name,
     type: "polygon",
     coordinates: JSON.stringify(coords),
     assignedWarden: [],
+    level,
     status: "Pending",
     timestamp: new Date()
   });
@@ -115,6 +128,17 @@ export const fetchSectors = async () => {
     });
   });
   return sectors;
+};
+
+export const updateSector = async (id, updates) => {
+  await updateDoc(doc(db, "sectors", id), {
+    ...updates,
+    timestamp: new Date()
+  });
+};
+
+export const deleteSector = async (id) => {
+  await deleteDoc(doc(db, "sectors", id));
 };
 
 export const assignWardenToSector = async (sectorId, userId) => {

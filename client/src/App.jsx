@@ -18,6 +18,8 @@ import AssignWarden from './pages/AssignWarden';
 import ManageWarden from './pages/ManageWarden';
 import WardenDashboard from "./pages/WardenDashboard";
 import MissionMonitor from './pages/MissionMonitor';
+
+import SectorManagement from "./pages/SectorManagement";
 import ManageUser from "./pages/ManageUser";
 
 
@@ -137,6 +139,14 @@ function App() {
   }
 />
 
+<Route
+  path="/manage-sectors"
+  element={
+    <ProtectedRoute allowedRoles={["warden leader"]}>
+      <SectorManagement />
+    </ProtectedRoute>
+  }
+/>
 
         </Routes>
       </div>

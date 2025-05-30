@@ -3,32 +3,30 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import '../css/MapView.css';
 import { renderBlockOnMap, renderRoutesOnMap } from '../utils/mapUtils';
-
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
-
 const MapView = () => {
-  const mapContainer = useRef(null);
-  const map = useRef(null);
+  const mapRef = useRef(null);
 
   useEffect(() => {
-    if (map.current) return;
+    if (mapRef.current) return;
 
-    map.current = new mapboxgl.Map({
-      container: mapContainer.current,
+    const map = new mapboxgl.Map({
+      container: "map-container",
       style: 'mapbox://styles/mapbox/streets-v11',
       center: [103.9326, 1.3455],
       zoom: 16,
     });
 
-    map.current.addControl(new mapboxgl.NavigationControl());
+    mapRef.current = map;
+    map.addControl(new mapboxgl.NavigationControl());
 
-    map.current.on('load', () => {
-      renderRoutesOnMap(map.current);
-      renderBlockOnMap(map.current);
+    map.on('load', () => {
+      renderRoutesOnMap(map);
+      renderBlockOnMap(map);
     });
   }, []);
 
-  return <div ref={mapContainer} className="map-container" />;
+  return <div id="map-container" className="map-container" />;
 };
 
 export default MapView;
