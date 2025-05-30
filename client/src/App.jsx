@@ -18,7 +18,9 @@ import AssignWarden from './pages/AssignWarden';
 import ManageWarden from './pages/ManageWarden';
 import WardenDashboard from "./pages/WardenDashboard";
 import MissionMonitor from './pages/MissionMonitor';
+
 import SectorManagement from "./pages/SectorManagement";
+import ManageUser from "./pages/ManageUser";
 
 
 
@@ -49,6 +51,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['admin']} key={location.pathname}>
                 <AdminDashboard />
+              </ProtectedRoute>
+            } 
+          />
+          <Route 
+            path="/manage-user" 
+            element={
+              <ProtectedRoute allowedRoles={['admin']} key={location.pathname}>
+                <ManageUser />
               </ProtectedRoute>
             } 
           />

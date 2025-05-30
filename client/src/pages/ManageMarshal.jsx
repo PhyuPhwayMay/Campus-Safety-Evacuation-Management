@@ -62,26 +62,34 @@ const ManageMarshal = () => {
 
             const route = routes.find(r => r.id === routeId);
             const assigned = Array.isArray(route.assignedMarshal) ? route.assignedMarshal : [];
-
             const coordinates = JSON.parse(route.coordinates);
-            const assignedPoints = assigned.map(mId => {
+
+            const assignedIndices = assigned.map(mId => {
                 const mission = missions.find(m => m.userId === mId && m.routeId === routeId);
-                return mission?.assignedPoint;
-            }).filter(Boolean);
+                return mission?.assignedIndex;
+            }).filter(i => typeof i === 'number');
 
-            const unassignedPoint = coordinates.find(
-                point => !assignedPoints.some(ap => ap[0] === point[0] && ap[1] === point[1])
-            );
-
-            if (!unassignedPoint) {
-                alert("No unassigned points available in this route.");
+            //finding first unassigned index
+            let unassignedIndex = -1;
+            for (let i = 0; i < coordinates.length; i++) {
+                if (!assignedIndices.includes(i)) {
+                    unassignedIndex = i;
+                    break;
+                }
+            }
+            
+            if(unassignedIndex === -1){
+                alert("No assigned points available in this route.");
                 return;
             }
+
+            const unassignedPoint = coordinates[unassignedIndex];
+            
             if (!assigned.includes(userId)) {
                 const updatedMarshalList = [...assigned, userId];
 
                 //Update assignedRoute in users table
-                await updateDoc(userRef, { assignedRoute: routeId, assignedPoint: unassignedPoint })
+                await updateDoc(userRef, { assignedRoute: routeId, assignedPoint: unassignedPoint, assignedIndex : unassignedIndex });
 
                 //Update assignedMarshal in routes table
                 await updateDoc(routeRef, { assignedMarshal: updatedMarshalList });
@@ -91,13 +99,14 @@ const ManageMarshal = () => {
                     userId,
                     routeId,
                     assignedPoint: unassignedPoint,
+                    assignedIndex: unassignedIndex,
                     status: "Pending",
                     completedAt: null
                 });
                 alert("Point Assignment Successful.")
 
                 setRoutes(prev => prev.map(r => r.id === routeId ? { ...r, assignedMarshal: updatedMarshalList } : r));
-                setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: routeId, assignedPoint: unassignedPoint } : m));
+                setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: routeId, assignedPoint: unassignedPoint, assignedIndex: unassignedIndex } : m));
             }
         } catch (error) {
             console.error("Assignment failed: ", error);
@@ -113,7 +122,7 @@ const ManageMarshal = () => {
             const routeRef = doc(db, 'routes', routeId);
 
             //update user
-            await updateDoc(userRef, { assignedRoute: null });
+            await updateDoc(userRef, { assignedRoute: null, assignedIndex: null });
 
             //update route
             const route = routes.find(r => r.id === routeId)
@@ -124,7 +133,7 @@ const ManageMarshal = () => {
             alert("Route Unassignment Successful.")
 
             setRoutes(prev => prev.map(r => r.id === routeId ? { ...r, assignedMarshal: updatedAssignedMarshal } : r));
-            setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: null } : m));
+            setMarshals(prev => prev.map(m => m.id === userId ? { ...m, assignedRoute: null, assignedIndex: null } : m));
         } catch (error) {
             console.error("Assignment failed: ", error);
             alert("Route Assignment Failed.")
