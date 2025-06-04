@@ -19,8 +19,7 @@ const SectorManagement = () => {
   const map = useRef(null);
   const draw = useRef(null);
   const [sectors, setSectors] = useState([]);
-  const navigate = useNavigate(); // ✅ Correct placement inside component
-
+  const navigate = useNavigate(); 
   useEffect(() => {
     if (map.current) return;
 
@@ -86,9 +85,8 @@ const SectorManagement = () => {
   return (
     <div>
       <h2 style={{ textAlign: "center" }}>Sector Management</h2>
-      {/* ✅ Back button placed properly */}
-      <button onClick={() => navigate("/wardenleader")} style={{ margin: "1rem" }}>
-        ← Back to Warden Leader Dashboard
+      <button onClick={() => navigate("/admin")} style={{ margin: "1rem" }}>
+        ← Back to Admin Dashboard
       </button>
       <div ref={mapContainer} style={{ height: "80vh", width: "100%" }} />
     </div>

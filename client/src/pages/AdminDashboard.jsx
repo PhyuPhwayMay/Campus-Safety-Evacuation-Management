@@ -3,12 +3,22 @@ import mapboxgl from "mapbox-gl";
 import MapboxDraw from "@mapbox/mapbox-gl-draw";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
-import { addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
-import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels } from "../utils/mapUtils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+
+import {
+  addRouteToFirestore,
+  updateRoute,
+  deleteRoute
+} from "../firebase/routeService";
+
+import {
+  renderRoutesInDraw,
+  renderRouteLabels,
+  renderBlockInDraw,
+  renderBlockLabels
+} from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
-
 
 const AdminDashboard = () => {
   const mapRef = useRef(null);
@@ -25,7 +35,6 @@ const AdminDashboard = () => {
       zoom: 16
     });
 
-    // Add Draw controls
     const draw = new MapboxDraw({
       displayControlsDefault: false,
       controls: {
@@ -39,7 +48,6 @@ const AdminDashboard = () => {
     map.addControl(draw);
     drawRef.current = draw;
 
-    //Load saved routes
     map.on("load", async () => {
       await renderRoutesInDraw(map, draw);
       await renderRouteLabels(map);
@@ -47,12 +55,12 @@ const AdminDashboard = () => {
       await renderBlockLabels(map);
     });
 
-    // Get coordinates on draw create
     map.on("draw.create", async (e) => {
-      const coords = e.features[0].geometry.coordinates;
-      const type = e.features[0].geometry.type;
-      const name = prompt("Enter a name for this route: ")
+      const feature = e.features[0];
+      const coords = feature.geometry.coordinates;
+      const type = feature.geometry.type;
 
+      const name = prompt("Enter a name for this route:");
       if (!name) return;
 
       try {
@@ -64,18 +72,20 @@ const AdminDashboard = () => {
       }
     });
 
-    //for updating route
     map.on("draw.update", async (e) => {
       const feature = e.features[0];
       const id = feature.id;
-      const type = feature.geometry.type.toLowerCase();
       const coords = feature.geometry.coordinates;
+      const type = feature.geometry.type.toLowerCase();
 
-      await updateRoute(id, type, coords);
-      alert("Route updated.");
+      try {
+        await updateRoute(id, type, coords);
+        alert("Route updated.");
+      } catch (err) {
+        console.error("Failed to update route:", err);
+      }
     });
 
-    //for deleting route
     map.on("draw.delete", async (e) => {
       for (const feature of e.features) {
         await deleteRoute(feature.id);
@@ -94,15 +104,25 @@ const AdminDashboard = () => {
         title: "Evacuation Simulation Started",
         body: "The campus evacuation simulation has started. Please complete your assigned task."
       })
-    })
-    alert("Everyone has been notified about simulation.")
-  }
+    });
+    alert("Everyone has been notified about simulation.");
+  };
+
   return (
     <div>
-      <h2 style={{ padding: "1rem" }}>Admin Route Management</h2>
-      <button onClick={startSimulation}>Start Simulation</button>
-      <button onClick={() => navigate("/manage-user")}>Manage Users</button>
-      <div id="admin-map" style={{ width: "100%", height: "80vh" }} />
+      <h2 style={{ padding: "1rem" }}>Admin Route & Sector Management</h2>
+
+      <button onClick={startSimulation} style={{ marginRight: "1rem" }}>
+        Start Simulation
+      </button>
+      <button onClick={() => navigate("/manage-user")} style={{ marginRight: "1rem" }}>
+        Manage Users
+      </button>
+      <button onClick={() => navigate("/manage-sector")}>
+        Manage Sectors (Blocks)
+      </button>
+
+      <div id="admin-map" style={{ width: "100%", height: "80vh", marginTop: "1rem" }} />
     </div>
   );
 };
