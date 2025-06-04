@@ -140,9 +140,9 @@ function App() {
 />
 
 <Route
-  path="/manage-sectors"
+  path="/manage-sector"
   element={
-    <ProtectedRoute allowedRoles={["warden leader"]}>
+    <ProtectedRoute allowedRoles={["admin"]}>
       <SectorManagement />
     </ProtectedRoute>
   }

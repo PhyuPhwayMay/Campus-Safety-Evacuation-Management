@@ -79,6 +79,7 @@ router.delete("/delete-user/:userId", isAdmin, async (req, res) => {
         );
         await Promise.all(unassignMarshal);
 
+
         await db.collection("users").doc(userId).delete();
 
         await auth.deleteUser(userId);

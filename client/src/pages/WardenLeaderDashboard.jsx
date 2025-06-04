@@ -9,7 +9,7 @@ const WardenLeaderDashboard = () => {
       <div className="directory-header">
         <Link to='/assign-warden'>Assign Wardens</Link>
         <Link to='/manage-warden'>Wardens List</Link>
-        <Link to='/manage-sectors'>Manage Sectors</Link>
+
 
       </div>
       <main className="map-wrapper">
