@@ -6,6 +6,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { db } from "../firebase/routeService";
 import { renderRoutesOnMap } from '../utils/mapUtils';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import MapView from "../components/MapView";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
@@ -15,6 +16,7 @@ const MarshalDashboard = () => {
     const [assignedRoute, setAssignedRoute] = useState(null);
     const [mission, setMission] = useState(null);
     const [allRoutes, setAllRoutes] = useState([]);
+    const [is3DView, setIs3DView] = useState(false);
 
     const mapRef = useRef(null);
     const mapContainer = useRef(null);
@@ -46,6 +48,8 @@ const MarshalDashboard = () => {
                 console.log("Fetched User doc: ", userData)
                 setUser(userData);
 
+                if (!userData.assignedRoute) return;
+
                 const missionDoc = await getDoc(doc(db, "marshal_missions", `${userData.assignedRoute}_${userId}`));
                 if (missionDoc.exists()) setMission(missionDoc.data());
 
@@ -64,48 +68,11 @@ const MarshalDashboard = () => {
         fetchUserData();
     }, [userId]);
 
-    useEffect(() => {
-        if (!mapRef.current && mapContainer.current) {
-            mapRef.current = new mapboxgl.Map({
-                container: mapContainer.current,
-                style: 'mapbox://styles/mapbox/streets-v11',
-                center: [103.9326, 1.3455],
-                zoom: 16,
-            });
+    const toggleView = () => {
+        setIs3DView(!is3DView);
+    }
 
-            mapRef.current.addControl(new mapboxgl.NavigationControl());
-
-            // Wait for the map to load
-            mapRef.current.on("load", () => {
-
-                const point = mission?.assignedPoint || user?.assignedPoint;
-
-                if (point) {
-                    new mapboxgl.Marker({ color: 'green' })
-                        .setLngLat(point)
-                        .setPopup(new mapboxgl.Popup().setText("Your Assigned Point"))
-                        .addTo(mapRef.current);
-                    mapRef.current.flyTo({ center: point, zoom: 17 });
-                }
-                if (user?.assignedRoute) {
-                    renderRoutesOnMap(mapRef.current, user.assignedRoute);
-                }
-            });
-        } else if (mapRef.current && (mission?.assignedPoint || user?.assignedPoint)) {
-            const point = mission?.assignedPoint || user?.assignedPoint;
-
-            new mapboxgl.Marker({ color: 'green' })
-                .setLngLat(point)
-                .setPopup(new mapboxgl.Popup().setText("Your Assigned Point"))
-                .addTo(mapRef.current);
-
-            mapRef.current.flyTo({ center: point, zoom: 17 });
-
-            if (user?.assignedRoute) {
-                renderRoutesOnMap(mapRef.current, user.assignedRoute);
-            }
-        }
-    }, [user]);
+    const assignedPoint = mission?.assignedPoint || user?.assignedPoint;
 
     //function for changing status
     const handleReady = async () => {
@@ -124,13 +91,16 @@ const MarshalDashboard = () => {
         setMission(prev => ({ ...prev, status: "Need Assistance", completedAt: new Date() }));
     }
 
+    const isAssigned = Boolean(user?.assignedRoute);
+
     return (
         <div>
 
             <h2>{user ? `Welcome ${user.role} ${user.name}` : "Loading user..."}</h2>
+
             <div className="user-info">
                 <p><strong>Assigned Route:</strong> {assignedRoute?.name || "Not Assigned"} </p>
-                <p><strong>Status:</strong> {mission?.status || "Loading..."}</p>
+                <p><strong>Status:</strong> {mission?.status || "Not assigned"}</p>
 
                 <p>{user?.role === "marshal" ? (
                     <>
@@ -138,15 +108,33 @@ const MarshalDashboard = () => {
                     </>
                 ) : "Unknown Role"}</p>
 
-                {(mission?.status === "Pending" || mission?.status ==="Need Assistance") && <button className="mission-btn" onClick={handleReady}>Ready</button>}
-                {mission?.status === "Ready" && <p>Hurray! Please guide the crowd to the safe zone.</p>}
-                <button className="btn btn-primary" style={{backgroundColor: "red"}} onClick={handleHelp}>Need Help</button>
-            </div>
+                <div style={{ padding: "1rem", display: "flex", alignItems: "center", gap: "1rem" }}>
+                    <button onClick={toggleView} style={{
+                        padding: "0.5rem 1rem",
+                        backgroundColor: is3DView ? "#007bff" : "#28a745",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "4px",
+                        cursor: "pointer"
+                    }}>
+                        {is3DView ? "Switch to 2D View" : "Switch to 3D View"}
+                    </button>
+                    {isAssigned && (
+                        <>
+                            {(mission?.status === "Pending" || mission?.status === "Need Assistance") && <button className="mission-btn" onClick={handleReady}>Ready</button>}
+                            {mission?.status === "Ready" && <p>Hurray! Please guide the crowd to the safe zone.</p>}
+                            <button className="btn btn-primary" style={{ backgroundColor: "red" }} onClick={handleHelp}>Need Help</button></>)}
 
-
-            <div ref={mapContainer} style={{ height: "500px", marginTop: "20px" }}></div>
-
-
+                </div></div>
+            <div ref={mapContainer} style={{ height: "500px", marginTop: "20px" }}>{user && (
+                <MapView
+                    enabled3D={is3DView}
+                    role={user.role}
+                    assignedPoint={assignedPoint}
+                    routeId={user.assignedRoute}
+                    onMapLoad={(map) => (mapRef.current = map)}
+                />
+            )}</div>
         </div>
     )
 }

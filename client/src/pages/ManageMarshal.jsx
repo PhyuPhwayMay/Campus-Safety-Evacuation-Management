@@ -122,7 +122,7 @@ const ManageMarshal = () => {
             const routeRef = doc(db, 'routes', routeId);
 
             //update user
-            await updateDoc(userRef, { assignedRoute: null, assignedIndex: null });
+            await updateDoc(userRef, { assignedRoute: null, assignedIndex: null , assignedPoint: null});
 
             //update route
             const route = routes.find(r => r.id === routeId)

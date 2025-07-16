@@ -142,12 +142,19 @@ export const renderBlockLabels = async (map) => {
   }
 };
 
+export const normaliseCoords = (rawCoords, { enabled3D, defaultZ = 0 }) => {
+  return enabled3D
+    ? rawCoords.map((c) => (c.length === 2 ? [...c, defaultZ] : c))
+    : rawCoords.map((c) => c.slice(0, 2)); 
+};
+
 // Render evacuation routes (marshal only)
-export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
+export const renderRoutesOnMap = async (map, {enabled3D=false}, assignedRouteId = null) => {
   try {
     const routes = await fetchRoute();
 
     routes.forEach((route, index) => {
+      const coords = normaliseCoords(route.coordinates, {enabled3D});
       const sourceId = `saved-route-${index}`;
       const isAssigned = assignedRouteId && route.id === assignedRouteId;
 
@@ -158,7 +165,7 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
             type: "Feature",
             geometry: {
               type: route.type === "linestring" ? "LineString" : "Polygon",
-              coordinates: route.coordinates
+              coordinates: coords
             },
             properties: {
               name: route.name || `Route ${index + 1}`
