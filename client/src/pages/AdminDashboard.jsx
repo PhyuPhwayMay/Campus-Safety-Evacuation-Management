@@ -31,7 +31,7 @@ const AdminDashboard = () => {
     const map = new mapboxgl.Map({
       container: "admin-map",
       style: "mapbox://styles/mapbox/streets-v11",
-      center: [103.9326, 1.3455], // Temasek Poly
+      center: [103.9326, 1.3455],
       zoom: 16
     });
 
