@@ -4,7 +4,6 @@ import { auth } from "../firebase/config";
 import { doc, getDoc, getDocs, collection, updateDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { db } from "../firebase/routeService";
-import { renderRoutesOnMap } from '../utils/mapUtils';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import MapView from "../components/MapView";
 
@@ -109,14 +108,7 @@ const MarshalDashboard = () => {
                 ) : "Unknown Role"}</p>
 
                 <div style={{ padding: "1rem", display: "flex", alignItems: "center", gap: "1rem" }}>
-                    <button onClick={toggleView} style={{
-                        padding: "0.5rem 1rem",
-                        backgroundColor: is3DView ? "#007bff" : "#28a745",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "4px",
-                        cursor: "pointer"
-                    }}>
+                    <button className="toggle-view-button" onClick={toggleView} >
                         {is3DView ? "Switch to 2D View" : "Switch to 3D View"}
                     </button>
                     {isAssigned && (
