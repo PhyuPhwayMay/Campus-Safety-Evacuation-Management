@@ -168,3 +168,12 @@ form {
   cursor: pointer;
   padding: "0.5rem 1rem",
 }
+
+.message-3D{
+  padding: 0.5rem 1rem;
+  background-color: #fff3cd;
+  color: #856404;
+  border: 1px solid #ffeaa7;
+  border-radius: 4px;
+  margin: 0 1rem 1rem 1rem;
+}

@@ -3,9 +3,10 @@ import mapboxgl from "mapbox-gl";
 import MapboxDraw from "@mapbox/mapbox-gl-draw";
 import "mapbox-gl/dist/mapbox-gl.css";
 import "@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css";
-import { fetchRoute ,addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
+import { fetchRoute, addRouteToFirestore, updateRoute, deleteRoute } from "../firebase/routeService";
 import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels, renderRoutesOnMap } from "../utils/mapUtils";
 import { useNavigate } from "react-router-dom";
+import RouteInputModal from "../components/RouteInputModal";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
@@ -16,11 +17,11 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
   const [is3DView, setIs3DView] = useState(false);
   const [selectedRouteId, setSelectedRouteId] = useState(null);
-  const [selectedRouteName, setSelectedRouteName] = useState("");
   const [instructionText, setInstructionText] = useState("");
   const [routesList, setRoutesList] = useState([]);
-
   const [message, setMessage] = useState({ text: "", type: "" });
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [tempFeature, setTempFeature] = useState(null); // to store feature temporarily
 
   const showMessage = (text, type) => {
     setMessage({ text, type });
@@ -29,15 +30,16 @@ const AdminDashboard = () => {
     }, 3000);
   };
 
+  const fetchAllRoutes = async () => {
+    try {
+      const response = await fetchRoute();
+      setRoutesList(response);
+    } catch (error) {
+      console.error("Error fetching routes for dropdown:", error);
+    }
+  };
+
   useEffect(() => {
-    const fetchAllRoutes = async () => {
-      try {
-        const response = await fetchRoute(); // Assuming fetchRoute gets all routes
-        setRoutesList(response);
-      } catch (error) {
-        console.error("Error fetching routes for dropdown:", error);
-      }
-    };
 
     if (!is3DView) { // Only fetch if in 2D (edit) mode
       fetchAllRoutes();
@@ -80,30 +82,11 @@ const AdminDashboard = () => {
 
       // Get coordinates on draw create
       map.on("draw.create", async (e) => {
-        const coords = e.features[0].geometry.coordinates;
-        const type = e.features[0].geometry.type;
-        const name = prompt("Enter a name for this route: ")
-        const instructions = prompt("Enter instructions for this evacuation route: ")
-
-        if (!name) {
-          showMessage("Route name is required.", "error");
-          draw.delete(e.features[0].id);
-          return;
-        };
-        if (!instructions) {
-          showMessage("Instructions are required.", "error");
-          draw.delete(e.features[0].id);
-          return;
-        };
-
-        try {
-          await addRouteToFirestore(type.toLowerCase(), coords, name, instructions);
-          alert("Route saved successfully!");
-          initializeMap(is3DView); // Reinitialize map to show new route
-        } catch (error) {
-          alert("Failed to save route.");
-          console.error("Error saving route:", error);
-        }
+        console.log("Draw create event:", e);
+        const feature = e.features[0];
+        setTempFeature(feature);
+        setIsModalOpen(true);
+        console.log("Modal is opened");
       });
 
       //for updating route
@@ -118,11 +101,11 @@ const AdminDashboard = () => {
 
         try {
           await updateRoute(id, type, coords, instructions);
-          alert("Route updated.");
+          showMessage("Route updated successfully!", "success");
           initializeMap(is3DView);
         } catch (error) {
           console.error("Error updating route:", error);
-          alert("Failed to update route.");
+          showMessage("Failed to update route.", "error");
         }
       });
 
@@ -132,16 +115,7 @@ const AdminDashboard = () => {
           await deleteRoute(feature.id);
           initializeMap(is3DView);
         }
-        alert("Route deleted.");
-      });
-
-      map.on("click", "route-label-0", (e) => { // Assuming 'route-label-0' is a generic route layer or you iterate layers
-        const feature = e.features[0];
-        if (feature && feature.properties.routeId) {
-          setSelectedRouteId(feature.properties.routeId);
-          setSelectedRouteName(feature.properties.name);
-          setInstructionText(feature.properties.instructions || "No instructions provided.");
-        }
+        showMessage("Route deleted successfully!", "success");
       });
     }
 
@@ -204,6 +178,59 @@ const AdminDashboard = () => {
     alert("Everyone has been notified about simulation.")
   }
 
+  //function for saving new route with name and instructions
+  const handleSaveNewRoute = async (name, instructions) => {
+    console.log("--> handleSaveNewRoute called. TempFeature at start of function:", tempFeature);
+
+    //check if tempFeature is valid
+    if (!tempFeature || !tempFeature.geometry) {
+      console.error("Error: tempFeature or its geometry is missing when attempting to save.");
+      showMessage("An internal error occurred. Please try drawing the route again.", "error");
+      setIsModalOpen(false);
+      if (drawRef.current && tempFeature && tempFeature.id) {
+        drawRef.current.delete(tempFeature.id);
+      }
+      setTempFeature(null);
+      return;
+    }
+
+    //check if name and instructions are valid
+    if (!name.trim()) {
+      showMessage("Route name is required.", "error");
+      drawRef.current.delete(tempFeature.id);
+      setTempFeature(null);
+      return;
+    }
+
+    if (!instructions.trim()) {
+      showMessage("Instructions are required.", "error");
+      drawRef.current.delete(tempFeature.id);
+      setTempFeature(null);
+      return;
+    }
+
+    try {
+      await addRouteToFirestore(tempFeature.geometry.type.toLowerCase(), tempFeature.geometry.coordinates, name, instructions);
+      showMessage("Route saved successfully!", "success");
+      await initializeMap(is3DView);
+      await fetchAllRoutes();
+      setIsModalOpen(false);
+    } catch (error) {
+      showMessage("Failed to save route.", "error");
+      console.error("Error saving route:", error);
+    } finally {
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    if (tempFeature) {
+      drawRef.current.delete(tempFeature.id);
+      setTempFeature(null);
+    }
+  };
+
+  // function for updating route instructions via dropdown
   const handleUpdateInstruction = async () => {
     if (!selectedRouteId || !instructionText.trim()) {
       showMessage("Please select a route and enter instructions.", "error");
@@ -215,9 +242,9 @@ const AdminDashboard = () => {
       if (routeToUpdate) {
         await updateRoute(selectedRouteId, routeToUpdate.type, routeToUpdate.coordinates, instructionText);
         showMessage("Route instructions updated successfully!", "success");
-        initializeMap(is3DView);
+        await initializeMap(is3DView);
+        await fetchAllRoutes();
         setSelectedRouteId(null);
-        setSelectedRouteName("");
         setInstructionText("");
       } else {
         showMessage("Selected route not found.", "error");
@@ -227,8 +254,10 @@ const AdminDashboard = () => {
       showMessage("Failed to update route instruction.", "error");
     }
   };
+
   return (
     <div>
+      {/* Message box */}
       {message.text && (
         <div className={`fixed top-4 left-1/2 -translate-x-1/2 p-4 rounded-md shadow-lg z-50 ${message.type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
           }`}>
@@ -243,6 +272,7 @@ const AdminDashboard = () => {
         <button onClick={startSimulation}>Start Simulation</button>
         <button onClick={() => navigate("/manage-user")}>Manage Users</button>
       </div>
+      {/* Dropdown to update instructions of the routes*/}
       <div style={{ padding: "1rem", margin: "1rem 0" }}>
         <h3 style={{ marginBottom: "1rem" }}>Edit instructions for routes</h3>
         <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
@@ -251,7 +281,6 @@ const AdminDashboard = () => {
             onChange={(e) => {
               const selected = routesList.find(route => route.id === e.target.value);
               setSelectedRouteId(selected ? selected.id : null);
-              setSelectedRouteName(selected ? selected.name : "");
               setInstructionText(selected ? selected.instructions : "");
             }}
             style={{ padding: "0.5rem", borderRadius: "4px", border: "1px solid #ccc" }}
@@ -261,7 +290,7 @@ const AdminDashboard = () => {
               <option key={route.id} value={route.id}>{route.name}</option>
             ))}
           </select>
-          <input
+          <textarea
             type="text"
             placeholder="Instruction"
             value={instructionText}
@@ -277,18 +306,17 @@ const AdminDashboard = () => {
         </div>
       </div>
       {is3DView && (
-        <div style={{
-          padding: "0.5rem 1rem",
-          backgroundColor: "#fff3cd",
-          color: "#856404",
-          border: "1px solid #ffeaa7",
-          borderRadius: "4px",
-          margin: "0 1rem"
-        }}>
+        <div className="message-3D">
           <strong>3D View Mode:</strong> This is a read-only view. Switch to 2D to edit routes and sectors.
         </div>
       )}
       <div id="admin-map" style={{ width: "100%", height: "80vh" }} />
+      {/* Modal for route name and instruction inputs*/}
+      <RouteInputModal
+        isOpen={isModalOpen}
+        onClose={handleCloseModal}
+        onSave={handleSaveNewRoute}
+      />
     </div>
   );
 };
