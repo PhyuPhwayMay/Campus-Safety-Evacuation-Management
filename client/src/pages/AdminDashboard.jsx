@@ -7,9 +7,17 @@ import { fetchRoute, addRouteToFirestore, updateRoute, deleteRoute } from "../fi
 import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels, renderRoutesOnMap } from "../utils/mapUtils";
 import { useNavigate } from "react-router-dom";
 import RouteInputModal from "../components/RouteInputModal";
+import { useNavigate, Link } from "react-router-dom";
+import { addRouteToFirestore, updateRoute, deleteRoute} from "../firebase/routeService";
+
+import {
+  renderRoutesInDraw,
+  renderRouteLabels,
+  renderBlockInDraw,
+  renderBlockLabels
+} from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
-
 
 const AdminDashboard = () => {
   const mapRef = useRef(null);
@@ -56,6 +64,7 @@ const AdminDashboard = () => {
     const map = new mapboxgl.Map({
       container: "admin-map",
       style: "mapbox://styles/mapbox/streets-v11",
+
       center: [103.9326, 1.3455], // Temasek Poly
       zoom: 16,
       pitch: enabled3D ? 60 : 0,
@@ -64,6 +73,7 @@ const AdminDashboard = () => {
 
     mapRef.current = map;
     let draw = null;
+
 
     if (!enabled3D) {
       // Add Draw controls
@@ -271,6 +281,7 @@ const AdminDashboard = () => {
         </button>
         <button onClick={startSimulation}>Start Simulation</button>
         <button onClick={() => navigate("/manage-user")}>Manage Users</button>
+        <button onClick={() => navigate("/manage-sector")}>Manage Sectors (Blocks)</button>
       </div>
       {/* Dropdown to update instructions of the routes*/}
       <div style={{ padding: "1rem", margin: "1rem 0" }}>

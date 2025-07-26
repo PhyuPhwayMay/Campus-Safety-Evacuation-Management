@@ -4,7 +4,6 @@ import { auth } from "../firebase/config";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { db } from "../firebase/routeService";
-import {renderBlockOnMap } from '../utils/mapUtils';
 import 'mapbox-gl/dist/mapbox-gl.css';
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
@@ -55,15 +54,149 @@ const WardenDashboard = () => {
 
       mapRef.current.on("load", () => {
         console.log("Map loaded");
+        // Add sector after map loads
+        if (assignedSector) {
+          addSectorToMap(assignedSector);
+        }
       });
     }
   }, []);
 
   useEffect(() => {
-    if (mapRef.current && user?.assignedRoute) {
-      renderBlockOnMap(mapRef.current, userId); 
+    if (mapRef.current && assignedSector && mapRef.current.isStyleLoaded()) {
+      addSectorToMap(assignedSector);
     }
-  }, [user]);
+  }, [assignedSector]);
+
+  const addSectorToMap = (sector) => {
+    if (!mapRef.current || !sector.coordinates) return;
+
+    try {
+      console.log("Adding sector to map:", sector.name);
+      console.log("Raw coordinates:", sector.coordinates);
+
+      // Parse coordinates - handle both string and array formats
+      let coordinatesArray;
+      if (typeof sector.coordinates === 'string') {
+        coordinatesArray = JSON.parse(sector.coordinates);
+      } else {
+        coordinatesArray = sector.coordinates;
+      }
+
+      console.log("Parsed coordinates:", coordinatesArray);
+
+      // Ensure we have the correct polygon structure
+      // If coordinates are [[[lng, lat], [lng, lat]...]], use as is
+      // If coordinates are [[lng, lat], [lng, lat]...], wrap in array
+      let polygonCoordinates;
+      if (Array.isArray(coordinatesArray[0]) && Array.isArray(coordinatesArray[0][0])) {
+        // Already in correct format: [[[lng, lat], [lng, lat]...]]
+        polygonCoordinates = coordinatesArray;
+      } else if (Array.isArray(coordinatesArray[0])) {
+        // Format: [[lng, lat], [lng, lat]...] - wrap in array
+        polygonCoordinates = [coordinatesArray];
+      } else {
+        console.error("Invalid coordinate format");
+        return;
+      }
+
+      console.log("Final polygon coordinates:", polygonCoordinates);
+
+      const sourceId = `sector-${sector.id}`;
+      const fillLayerId = `sector-fill-${sector.id}`;
+      const lineLayerId = `sector-line-${sector.id}`;
+      const labelLayerId = `sector-label-${sector.id}`;
+
+      // Remove existing layers if they exist
+      if (mapRef.current.getLayer(fillLayerId)) {
+        mapRef.current.removeLayer(fillLayerId);
+      }
+      if (mapRef.current.getLayer(lineLayerId)) {
+        mapRef.current.removeLayer(lineLayerId);
+      }
+      if (mapRef.current.getLayer(labelLayerId)) {
+        mapRef.current.removeLayer(labelLayerId);
+      }
+      if (mapRef.current.getSource(sourceId)) {
+        mapRef.current.removeSource(sourceId);
+      }
+
+      const geojson = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: {
+              type: "Polygon",
+              coordinates: polygonCoordinates
+            },
+            properties: {
+              name: `${sector.name} (Level ${sector.level || "All"})`,
+              status: mission?.status || "Pending"
+            }
+          }
+        ]
+      };
+
+      console.log("GeoJSON:", JSON.stringify(geojson, null, 2));
+
+      // Add source
+      mapRef.current.addSource(sourceId, {
+        type: "geojson",
+        data: geojson
+      });
+
+      // Add fill layer
+      mapRef.current.addLayer({
+        id: fillLayerId,
+        type: "fill",
+        source: sourceId,
+        paint: {
+          "fill-color": "#3388ff",
+          "fill-opacity": 0.5
+        }
+      });
+
+      // Add line layer
+      mapRef.current.addLayer({
+        id: lineLayerId,
+        type: "line",
+        source: sourceId,
+        paint: {
+          "line-color": "#3388ff",
+          "line-width": 2
+        }
+      });
+
+      // Add label layer
+      mapRef.current.addLayer({
+        id: labelLayerId,
+        type: "symbol",
+        source: sourceId,
+        layout: {
+          "text-field": ["get", "name"],
+          "text-size": 12,
+          "text-anchor": "center"
+        },
+        paint: {
+          "text-color": "#000000",
+          "text-halo-color": "#ffffff",
+          "text-halo-width": 1
+        }
+      });
+
+      // Fit map to sector bounds
+      const bounds = new mapboxgl.LngLatBounds();
+      polygonCoordinates[0].forEach(coord => {
+        bounds.extend(coord);
+      });
+      mapRef.current.fitBounds(bounds, { padding: 50 });
+
+      console.log("Successfully added sector to map");
+    } catch (error) {
+      console.error("Error adding sector to map:", error);
+    }
+  };
 
   const missionId = `${user?.assignedRoute}_${userId}`;
 

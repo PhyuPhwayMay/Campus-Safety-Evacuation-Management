@@ -1,6 +1,6 @@
 import React from 'react';
 
-const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign, onUnassign }) => {
+const ManageWardenTable = ({ sectors = [], wardens = [], missions = [] }) => {
   const getSectorName = (sectorId) => {
     if (!sectors || sectors.length === 0 || !sectorId) return "None";
     const sector = sectors.find(s => s.id === sectorId);
@@ -9,7 +9,9 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
 
   const getMissionStatus = (userId, sectorId) => {
     const mission = missions.find(m => m.userId === userId && m.routeId === sectorId);
-    return mission?.status || "Not Assigned";
+    if (!mission) return "Not Assigned";
+    if (mission.status === "Pending") return "Assigned";
+    return mission.status;
   };
 
   const setStatusColor = (status) => {
@@ -20,6 +22,8 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
         return "orange";
       case "Help Needed":
         return "blue";
+      case "Assigned":
+        return "purple";
       case "Pending":
         return "red";
       default:
@@ -35,7 +39,6 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
           <th>Email</th>
           <th>Assigned Sector</th>
           <th>Progress Status</th>
-          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -48,27 +51,6 @@ const ManageWardenTable = ({ sectors = [], wardens = [], missions = [], onAssign
               <td>{warden.email}</td>
               <td>{sectorName}</td>
               <td style={{ color: setStatusColor(status) }}>{status}</td>
-              <td>
-                {warden.assignedRoute ? (
-                  <button onClick={() => onUnassign(warden.assignedRoute, warden.id)}>
-                    Unassign
-                  </button>
-                ) : (
-                  <>
-                    <select
-                      onChange={(e) => onAssign(warden.id, e.target.value)}
-                      defaultValue=""
-                    >
-                      <option value="" disabled>Select Sector</option>
-                      {sectors.map(sector => (
-                        <option key={sector.id} value={sector.id}>
-                          {sector.name} (Level {sector.level || "All"})
-                        </option>
-                      ))}
-                    </select>
-                  </>
-                )}
-              </td>
             </tr>
           );
         })}
