@@ -1,11 +1,13 @@
-html, body, #root {
-    margin: 0;
-    padding: 0;
-    height: 100%;
-  }
-  
-  .map-container {
-    width: 100vw;
-    height: 100vh;
-  }
-  
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.map-container {
+  width: 100vw;
+  height: 100vh;
+  max-width: 100%;
+}

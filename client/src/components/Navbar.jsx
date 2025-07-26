@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link , useLocation} from "react-router-dom";
+import { useNavigate, useLocation} from "react-router-dom";
 import "../css/Navbar.css";
 import { deleteToken } from "firebase/messaging";
 import { messaging } from "../firebase/config";
@@ -33,7 +33,6 @@ const Navbar = () => {
     <nav className="navbar">
       <h1 className="logo">Campus Safety Evacuation Simulation System</h1>
       <div className="nav-links">
-        <Link to="/">Home</Link>
         {isLoggedIn ? (
           <button onClick={handleLogOut}>Logout</button>
         ) : (

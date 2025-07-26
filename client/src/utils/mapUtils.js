@@ -1,6 +1,7 @@
 import { getDocs, collection } from "firebase/firestore";
 import { db } from "../firebase/routeService";
 import { fetchRoute } from "../firebase/routeService";
+import mapboxgl from "mapbox-gl";
 
 // For viewing assigned polygon sectors on map
 export const renderBlockOnMap = async (map, currentUserId = null) => {
@@ -142,12 +143,40 @@ export const renderBlockLabels = async (map) => {
   }
 };
 
+export const normaliseCoords = (rawCoords, { enabled3D, defaultZ = 0, routeElevation = 20 }) => {
+  if (!enabled3D) {
+    return rawCoords.map(c => c.slice(0, 2));
+  }
+
+  const result = [];
+
+  rawCoords.forEach((c, index) => {
+    if (c.length === 2) {
+      const [lng, lat] = c;
+
+      if (index === 0) {
+        result.push([lng, lat, routeElevation]);
+        result.push([lng, lat, defaultZ]);
+      } else {
+        result.push([lng, lat, defaultZ]);
+      }
+    } else {
+      result.push(c);
+    }
+  });
+
+  return result;
+};
+
+
 // Render evacuation routes (marshal only)
-export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
+export const renderRoutesOnMap = async (map, { enabled3D = false }, assignedRouteId = null, setSelectedInstruction = null) => {
   try {
     const routes = await fetchRoute();
 
     routes.forEach((route, index) => {
+      const coords = normaliseCoords(route.coordinates, { enabled3D });
+      console.log(`Route ${route.id || index} normalized coordinates:`, coords);
       const sourceId = `saved-route-${index}`;
       const isAssigned = assignedRouteId && route.id === assignedRouteId;
 
@@ -158,22 +187,30 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
             type: "Feature",
             geometry: {
               type: route.type === "linestring" ? "LineString" : "Polygon",
-              coordinates: route.coordinates
+              coordinates: coords
             },
             properties: {
-              name: route.name || `Route ${index + 1}`
+              name: route.name || `Route ${index + 1}`,
+              instructions: route.instructions || "No instructions provided.",
+              routeId: route.id
             }
           }
         ]
       };
 
       if (!map.getSource(sourceId)) {
-        map.addSource(sourceId, { type: "geojson", data: geojson });
+        map.addSource(sourceId, { type: "geojson", data: geojson, lineMetrics: true });
 
         map.addLayer({
           id: `route-layer-${index}`,
           type: route.type === "linestring" ? "line" : "fill",
           source: sourceId,
+          layout: route.type === "linestring" ? {
+            "line-join": "round",
+            "line-cap": "round",
+            //"line-z-offset": 20,
+            "line-elevation-reference": "ground"
+          } : {},
           paint: route.type === "linestring"
             ? { "line-color": isAssigned ? "#00FF00" : "#FF0000", "line-width": 4 }
             : { "fill-color": isAssigned ? "#00FF00" : "#FF0000", "fill-opacity": 0.5 }
@@ -193,6 +230,28 @@ export const renderRoutesOnMap = async (map, assignedRouteId = null) => {
             "text-color": "#000000"
           }
         });
+        
+        map.on("click", `route-layer-${index}`, (e) => {
+          const feature = e.features[0];
+          const name = feature.properties.name;
+          console.log(`Route clicked: ${name}`);
+          const instructions = feature.properties.instructions || "No instructions provided.";
+
+          if (setSelectedInstruction) {
+            setSelectedInstruction({
+              name,
+              instructions
+            });
+          }
+        })
+
+        map.on("mouseenter", `route-layer-${index}`, () => {
+          map.getCanvas().style.cursor = 'pointer';
+        });
+
+        map.on("mouseleave", `route-layer-${index}`, () => {
+          map.getCanvas().style.cursor = '';
+        });
       }
     });
   } catch (error) {
@@ -211,7 +270,8 @@ export const renderRoutesInDraw = async (map, draw) => {
         coordinates: route.coordinates
       },
       properties: {
-        name: route.name || "Unnamed"
+        name: route.name || "Unnamed",
+        instructions: route.instructions || "No instructions provided."
       }
     });
   });

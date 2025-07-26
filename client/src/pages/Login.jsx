@@ -10,10 +10,16 @@ import axios from "axios";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate(); 
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
+    if(!email || !password) {
+      setError("Please fill in both email and password.");
+      return;
+    }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -44,21 +50,18 @@ const Login = () => {
         alert("Login successful!");
 
         if (role === "admin") {
-
-
-  navigate("/admin");
-} else if (role === "marshal leader") {
-  navigate("/marshalleader");
-} else if (role === "warden leader") {
-  navigate("/wardenleader");
-} else if (role === "marshal") {
-  navigate("/marshal");
-} else if (role === "warden") {
-  navigate("/warden");
-} else {
-  navigate("/");
-}
-
+          navigate("/admin");
+        } else if (role === "marshal leader") {
+          navigate("/marshalleader");
+        } else if (role === "warden leader") {
+          navigate("/wardenleader");
+        } else if (role === "marshal") {
+          navigate("/marshal");
+        } else if (role === "warden") {
+          navigate("/warden");
+        } else {
+          navigate("/");
+        }
       }
     } catch (err) {
       alert("Login failed: " + err.message);
@@ -66,12 +69,15 @@ const Login = () => {
   };
 
   return (
-    <form onSubmit={handleLogin} style={{ padding: "2rem" }}>
+    <div className="login-wrapper">
       <h2>Login</h2>
-      <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required />
-      <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required />
-      <button type="submit">Login</button>
-    </form>
+      <div className="login-form-container">
+        {error && <Alert variant="danger">{error}</Alert>}
+      <form onSubmit={handleLogin} style={{ padding: "2rem" }}>
+        <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required /> <br />
+        <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required /> <br /> <br />
+        <button type="submit">Login</button>
+      </form></div></div>
   );
 };
 
