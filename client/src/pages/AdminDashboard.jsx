@@ -7,15 +7,6 @@ import { fetchRoute, addRouteToFirestore, updateRoute, deleteRoute } from "../fi
 import { renderRoutesInDraw, renderRouteLabels, renderBlockInDraw, renderBlockLabels, renderRoutesOnMap } from "../utils/mapUtils";
 import { useNavigate } from "react-router-dom";
 import RouteInputModal from "../components/RouteInputModal";
-import { useNavigate, Link } from "react-router-dom";
-import { addRouteToFirestore, updateRoute, deleteRoute} from "../firebase/routeService";
-
-import {
-  renderRoutesInDraw,
-  renderRouteLabels,
-  renderBlockInDraw,
-  renderBlockLabels
-} from "../utils/mapUtils";
 
 mapboxgl.accessToken = 'pk.eyJ1IjoiaHN1LXlhdGktd2lubiIsImEiOiJjbWE2Nm14NWUwcW9uMnBwdzQ0Z2d0dDY1In0.I3dW5Yo8P2jAR4Uyobccaw';
 
