@@ -84,7 +84,7 @@ const AdminDashboard = () => {
       // Get coordinates on draw create
       map.on("draw.create", async (e) => {
         console.log("Draw create event:", e);
-        const feature = e.features[0];
+        const feature = JSON.parse(JSON.stringify(e.features[0]));
         setTempFeature(feature);
         setIsModalOpen(true);
         console.log("Modal is opened");
@@ -187,25 +187,41 @@ const AdminDashboard = () => {
     if (!tempFeature || !tempFeature.geometry) {
       console.error("Error: tempFeature or its geometry is missing when attempting to save.");
       showMessage("An internal error occurred. Please try drawing the route again.", "error");
-      setIsModalOpen(false);
-      if (drawRef.current && tempFeature && tempFeature.id) {
-        drawRef.current.delete(tempFeature.id);
+      try {
+        if (drawRef.current && tempFeature && tempFeature.id) {
+          drawRef.current.delete(tempFeature.id);
+        }
+      } catch (err) {
+        console.error("Failed to delete feature: ", err)
       }
       setTempFeature(null);
+      setIsModalOpen(false);
       return;
     }
 
     //check if name and instructions are valid
     if (!name.trim()) {
       showMessage("Route name is required.", "error");
-      drawRef.current.delete(tempFeature.id);
+      try {
+        if (drawRef.current && tempFeature?.id) {
+          drawRef.current.delete(tempFeature.id);
+        }
+      } catch (err) {
+        console.error("Failed to delete feature:", err);
+      }
       setTempFeature(null);
       return;
     }
 
     if (!instructions.trim()) {
       showMessage("Instructions are required.", "error");
-      drawRef.current.delete(tempFeature.id);
+      try {
+        if (drawRef.current && tempFeature?.id) {
+          drawRef.current.delete(tempFeature.id);
+        }
+      } catch (err) {
+        console.error("Failed to delete feature:", err);
+      }
       setTempFeature(null);
       return;
     }
@@ -226,7 +242,11 @@ const AdminDashboard = () => {
   const handleCloseModal = () => {
     setIsModalOpen(false);
     if (tempFeature) {
-      drawRef.current.delete(tempFeature.id);
+      try {
+        drawRef.current.delete(tempFeature.id);
+      } catch (err) {
+        console.error("Failed to delete feature:", err);
+      }
       setTempFeature(null);
     }
   };
