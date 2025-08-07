@@ -18,7 +18,6 @@ import AssignWarden from './pages/AssignWarden';
 import ManageWarden from './pages/ManageWarden';
 import WardenDashboard from "./pages/WardenDashboard";
 
-import MissionMonitor from './pages/MissionMonitor';
 import StatsPage from "./pages/StatsPage";
 
 import SectorManagement from "./pages/SectorManagement";
