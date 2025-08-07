@@ -5,13 +5,12 @@ import { Link } from "react-router-dom";
 const WardenLeaderDashboard = () => {
   return (
     <div className="page">
-      <h2>Warden Leader Dashboard</h2>
-      <div className="directory-header">
-        <Link to='/assign-warden'>Assign Wardens</Link>
-        <Link to='/manage-warden'>Wardens List</Link>
-
-
-      </div>
+                  <h2>Warden Leader Dashboard</h2>
+                <div className="directory-header">
+                
+                    <button onClick={() => navigate("/assign-warden")}>Assign Wardens</button>
+                <button onClick={() => navigate("/manage-warden")}>Wardens List</button>
+                </div>
       <main className="map-wrapper">
         <MapView />
       </main>

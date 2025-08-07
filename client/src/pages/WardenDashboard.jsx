@@ -232,13 +232,9 @@ const WardenDashboard = () => {
             </button>
           </>
         )}
-        {/* {mission?.status === "Completed" && (
-          <button onClick={() => handleUpdateStatus({
-            status: "Pending", startedAt: null, completedAt: null, helpRequestedAt: null
-          })}>
-            Reset
-          </button>
-        )} */}
+        {mission?.status === "Completed" && (
+  <p>You have successfully completed the mission</p>
+)}
       </div>
 
       <div ref={mapContainer} style={{ height: "600px", marginTop: "20px" }}></div>
