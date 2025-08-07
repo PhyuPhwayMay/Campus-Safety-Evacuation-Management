@@ -1,6 +1,7 @@
-import React, { use, useState, useEffect } from "react";
+import React, { use, useState, useEffect} from "react";
+import { useNavigate } from "react-router-dom";
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement, } from "chart.js";
-import { marshalAssignment, marshalStatus, routeStats, overallCompletion, completionByRole,wardenAssignment, wardenStatus, blockStats } from "../firebase/statsService";
+import { marshalAssignment, marshalStatus, routeStats, overallCompletion, completionByRole, wardenAssignment, wardenStatus, blockStats } from "../firebase/statsService";
 import BarChart from "../components/BarChart";
 import PieChart from "../components/PieChart";
 import StackedBarChart from "../components/StackedBarChart";
@@ -8,6 +9,9 @@ import StackedBarChart from "../components/StackedBarChart";
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale, BarElement);
 
 const StatsPage = () => {
+
+  const navigate = useNavigate();
+
   const [marshalAssignmentData, setMarshalAssignmentData] = useState({ assigned: 0, unassigned: 0 });
   const [marshalMissionStatus, setMarshalMissionStatus] = useState({ inProgress: 0, completed: 0, helpNeeded: 0 });
   const [routeStatsData, setRouteStatsData] = useState({ labels: [], datasets: [] });
@@ -16,10 +20,10 @@ const StatsPage = () => {
   const [roleCompletion, setRoleCompletion] = useState({ marshal: 0, warden: 0 });
 
   const [wardenAssignmentData, setWardenAssignmentData] = useState({ assigned: 0, unassigned: 0 });
-  const [wardenMissionStatus, setWardenMissionStatus] = useState({ pending: 0, inProgress: 0, completed: 0 , helpNeeded: 0});
+  const [wardenMissionStatus, setWardenMissionStatus] = useState({ pending: 0, inProgress: 0, completed: 0, helpNeeded: 0 });
   const [blockStatsData, setBlockStatsData] = useState({ labels: [], datasets: [] });
 
-  useEffect(()=>{
+  useEffect(() => {
     const unsub = wardenAssignment(setWardenAssignmentData);
     return () => unsub();
   }, []);
@@ -61,6 +65,10 @@ const StatsPage = () => {
 
   return (
     <div>
+
+      <div className="header">
+        <button className="btn btn-primary" onClick={() => navigate("/admin")}>Back to Admin Dashboard</button>
+      </div>
       <h2>Campus Evacuation Simulation Statistics</h2>
 
       <h2>Marshal Statistics</h2>
@@ -119,9 +127,9 @@ const StatsPage = () => {
         <div style={{ width: "45%", height: "300px" }}>
           <PieChart
             title="Warden Mission Status"
-            labels={["Pending","In Progress", "Completed", "Help Needed"]}
+            labels={["Pending", "In Progress", "Completed", "Help Needed"]}
             values={[wardenMissionStatus.pending, wardenMissionStatus.inProgress, wardenMissionStatus.completed, wardenMissionStatus.helpNeeded]}
-            colors={["#808080","#FF9800", "#4CAF50", "#FF0000"]}
+            colors={["#808080", "#FF9800", "#4CAF50", "#FF0000"]}
           />
         </div>
         <div style={{ width: "45%" }}>
