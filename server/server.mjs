@@ -73,7 +73,7 @@ app.post("/notifyAdmin", async (req, res) => {
   }
 });
 
-// ✅ FCM: Start Simulation
+//Start Simulation
 app.post("/startSimulation", async (req, res) => {
   const { title, body } = req.body;
 
