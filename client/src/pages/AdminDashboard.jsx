@@ -181,7 +181,7 @@ const AdminDashboard = () => {
 
   //function for saving new route with name and instructions
   const handleSaveNewRoute = async (name, instructions) => {
-    console.log("--> handleSaveNewRoute called. TempFeature at start of function:", tempFeature);
+    console.log("handleSaveNewRoute called. TempFeature at start of function:", tempFeature);
 
     //check if tempFeature is valid
     if (!tempFeature || !tempFeature.geometry) {
@@ -291,6 +291,7 @@ const AdminDashboard = () => {
           {is3DView ? "Switch to 2D (Edit Mode)" : "Switch to 3D (View Mode)"}
         </button>
         <button onClick={startSimulation}>Start Simulation</button>
+        <button onClick={() => navigate("/stats")}>Statistics</button>
         <button onClick={() => navigate("/manage-user")}>Manage Users</button>
         <button onClick={() => navigate("/manage-sector")}>Manage Sectors (Blocks)</button>
       </div>
