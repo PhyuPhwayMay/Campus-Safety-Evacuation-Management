@@ -22,6 +22,7 @@ import StatsPage from "./pages/StatsPage";
 
 import SectorManagement from "./pages/SectorManagement";
 import ManageUser from "./pages/ManageUser";
+import PublicChatbot from "..components/PublicChatbot";
 
 
 
