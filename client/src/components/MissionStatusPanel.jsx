@@ -26,7 +26,7 @@ const MissionStatusPanel = ({ missions, users, routes }) => {
     <div>
       <h3>Live Mission Status</h3>
 
-      {/* 🔍 Filter controls */}
+      {/* Filter controls */}
       <div style={{ marginBottom: "10px", display: "flex", gap: "1rem" }}>
         <label>
           Filter by Role:
