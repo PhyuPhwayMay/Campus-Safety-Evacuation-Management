@@ -1,9 +1,6 @@
 import {
     getFirestore,
     collection,
-    getDocs,
-    doc,
-    getDoc,
     onSnapshot,
     where,
     query,
@@ -12,6 +9,7 @@ import { app } from "./config";
 
 const db = getFirestore(app);
 
+//function for retrieving how many marshals are left unassigned
 export const marshalAssignment = (callback) => {
     const q = query(collection(db, "users"), where("role", "==", "marshal"));
 
@@ -33,6 +31,7 @@ export const marshalAssignment = (callback) => {
     return unsub;
 }
 
+//function for monitoring marshals' mission performance
 export const marshalStatus = (callback) => {
     const q = query(collection(db, "marshal_missions"));
 
@@ -57,6 +56,7 @@ export const marshalStatus = (callback) => {
     return unsub;
 }
 
+//function to check how many routes are unattended
 export const routeStats = (callback) => {
     const q = query(collection(db, "routes"))
     const unsub = onSnapshot(q, (snapshot) => {
@@ -103,7 +103,7 @@ export const routeStats = (callback) => {
     })
 }
 
-
+//function to check overall mission completeness of the system
 export const overallCompletion = (callback) => {
   let marshalData = [];
   let wardenData = [];
@@ -134,6 +134,7 @@ export const overallCompletion = (callback) => {
   };
 };
 
+//function for tracking mission completeness by role
 export const completionByRole = (callback) => {
   let marshalData = [];
   let wardenData = [];
@@ -167,12 +168,14 @@ export const completionByRole = (callback) => {
   };
 };
 
+//function for monitoring warden's mission performance
 export const wardenStatus = (callback) => {
   const q = query(collection(db, "warden_missions"));
 
   const unsub = onSnapshot(q, (snapshot) => {
     let pending = 0;
     let completed = 0;
+    let helpNeeded = 0;
     let inProgress = 0;
 
     snapshot.forEach((doc) => {
@@ -181,17 +184,20 @@ export const wardenStatus = (callback) => {
         pending++;
       } else if (mission.status === "Completed") {
         completed++;
+      } else if (mission.status === "Help Needed") {
+        helpNeeded++;
       } else {
         inProgress++;
       }
     });
 
-    callback({ pending, inProgress, completed });
+    callback({ pending, inProgress, completed, helpNeeded });
   });
 
   return unsub;
 };
 
+//function for checking blocks that are unattended
 export const blockStats = (callback) => {
   const q = query(collection(db, "sectors"));
   const unsub = onSnapshot(q, (snapshot) => {
@@ -229,6 +235,7 @@ export const blockStats = (callback) => {
   return unsub;
 };
 
+//function for retrieving how many marshals are left unassigned 
 export const wardenAssignment = (callback) => {
     const q = query(collection(db, "users"), where("role", "==", "warden"));
 

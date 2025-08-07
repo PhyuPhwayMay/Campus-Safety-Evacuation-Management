@@ -16,7 +16,7 @@ const StatsPage = () => {
   const [roleCompletion, setRoleCompletion] = useState({ marshal: 0, warden: 0 });
 
   const [wardenAssignmentData, setWardenAssignmentData] = useState({ assigned: 0, unassigned: 0 });
-  const [wardenMissionStatus, setWardenMissionStatus] = useState({ pending: 0, inProgress: 0, completed: 0 });
+  const [wardenMissionStatus, setWardenMissionStatus] = useState({ pending: 0, inProgress: 0, completed: 0 , helpNeeded: 0});
   const [blockStatsData, setBlockStatsData] = useState({ labels: [], datasets: [] });
 
   useEffect(()=>{
@@ -119,9 +119,9 @@ const StatsPage = () => {
         <div style={{ width: "45%", height: "300px" }}>
           <PieChart
             title="Warden Mission Status"
-            labels={["Pending", "In Progress", "Completed"]}
-            values={[wardenMissionStatus.pending, wardenMissionStatus.inProgress, wardenMissionStatus.completed]}
-            colors={["#FF9800", "#4CAF50", "#FF0000"]}
+            labels={["Pending","In Progress", "Completed", "Help Needed"]}
+            values={[wardenMissionStatus.pending, wardenMissionStatus.inProgress, wardenMissionStatus.completed, wardenMissionStatus.helpNeeded]}
+            colors={["#808080","#FF9800", "#4CAF50", "#FF0000"]}
           />
         </div>
         <div style={{ width: "45%" }}>

@@ -181,7 +181,7 @@ const AdminDashboard = () => {
 
   //function for saving new route with name and instructions
   const handleSaveNewRoute = async (name, instructions) => {
-    console.log("--> handleSaveNewRoute called. TempFeature at start of function:", tempFeature);
+    console.log("handleSaveNewRoute called. TempFeature at start of function:", tempFeature);
 
     //check if tempFeature is valid
     if (!tempFeature || !tempFeature.geometry) {
