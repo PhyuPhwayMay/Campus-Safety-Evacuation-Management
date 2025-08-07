@@ -8,10 +8,6 @@ const WardenAssignTable = ({ sectors, users, onAssign, onUnassign }) => {
     return user?.name || uid;
   };
 
-  const isAssigned = (sector, userId) => {
-    return sector.assignedWarden?.includes(userId);
-  };
-
   return (
     <table>
       <thead>

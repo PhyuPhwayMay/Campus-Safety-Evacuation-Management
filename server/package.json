@@ -13,6 +13,7 @@
   "dependencies": {
     "body-parser": "^2.2.0",
     "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
     "express": "^4.18.2",
     "firebase": "^11.6.1",
     "firebase-admin": "^13.4.0",
