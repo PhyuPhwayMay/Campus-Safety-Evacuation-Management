@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import MapView from '../components/MapView';
+import PublicChatbot from "../components/PublicChatbot";
 import '../css/Home.css';
 const Home = () => {
   const [is3DView, setIs3DView] = useState(false);
@@ -15,8 +16,11 @@ const Home = () => {
         <MapView
           enabled3D={is3DView} />
       </main>
+      <PublicChatbot />
     </div>
   );
 };
+
+
 
 export default Home;

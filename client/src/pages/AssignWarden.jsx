@@ -55,6 +55,16 @@ const AssignWarden = () => {
     }
   };
 
+  const handleUnassign = (sectorId, userId) => {
+  setSectors(prev =>
+    prev.map(sector =>
+      sector.id === sectorId
+        ? { ...sector, assignedWarden: sector.assignedWarden.filter(id => id !== userId) }
+        : sector
+    )
+  );
+};
+
   return (
     <div className="page">
       <div className="header">
@@ -68,6 +78,7 @@ const AssignWarden = () => {
           sectors={sectors}
           users={wardens}
           onAssign={handleAssign}
+          onUnassign={handleUnassign}
         />
       </div>
     </div>

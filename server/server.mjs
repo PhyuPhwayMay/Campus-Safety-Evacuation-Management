@@ -2,6 +2,13 @@ import express from "express";
 import cors from "cors";
 import admin from "firebase-admin";
 import userRoutes from "./routes/userRoutes.mjs"
+import chatbotRoute from "./routes/chatbot.mjs";
+import dotenv from "dotenv";
+dotenv.config();
+console.log("Loaded TOGETHER_API_KEY:", process.env.TOGETHER_API_KEY ? "YES" : "NO");
+
+
+
 
 const PORT = process.env.PORT || 5050;
 const app = express();
@@ -105,6 +112,8 @@ app.use("/users", userRoutes);
 app.get("/", async(req,res)=>{
     res.send("<h1>TP Campus Safety Evacuation</h1>").status(200)
 });
+
+app.use("/chat", chatbotRoute);
 
 app.listen(PORT, ()=>{
     console.log(`Server is running on port: http://localhost:${PORT}`);

@@ -85,15 +85,11 @@ const WardenDashboard = () => {
 
       console.log("Parsed coordinates:", coordinatesArray);
 
-      // Ensure we have the correct polygon structure
-      // If coordinates are [[[lng, lat], [lng, lat]...]], use as is
-      // If coordinates are [[lng, lat], [lng, lat]...], wrap in array
+
       let polygonCoordinates;
       if (Array.isArray(coordinatesArray[0]) && Array.isArray(coordinatesArray[0][0])) {
-        // Already in correct format: [[[lng, lat], [lng, lat]...]]
         polygonCoordinates = coordinatesArray;
       } else if (Array.isArray(coordinatesArray[0])) {
-        // Format: [[lng, lat], [lng, lat]...] - wrap in array
         polygonCoordinates = [coordinatesArray];
       } else {
         console.error("Invalid coordinate format");
@@ -107,7 +103,7 @@ const WardenDashboard = () => {
       const lineLayerId = `sector-line-${sector.id}`;
       const labelLayerId = `sector-label-${sector.id}`;
 
-      // Remove existing layers if they exist
+      // Removing existing layers if they exist
       if (mapRef.current.getLayer(fillLayerId)) {
         mapRef.current.removeLayer(fillLayerId);
       }
@@ -140,13 +136,13 @@ const WardenDashboard = () => {
 
       console.log("GeoJSON:", JSON.stringify(geojson, null, 2));
 
-      // Add source
+     
       mapRef.current.addSource(sourceId, {
         type: "geojson",
         data: geojson
       });
 
-      // Add fill layer
+      
       mapRef.current.addLayer({
         id: fillLayerId,
         type: "fill",
@@ -157,7 +153,7 @@ const WardenDashboard = () => {
         }
       });
 
-      // Add line layer
+     
       mapRef.current.addLayer({
         id: lineLayerId,
         type: "line",
@@ -168,7 +164,7 @@ const WardenDashboard = () => {
         }
       });
 
-      // Add label layer
+     
       mapRef.current.addLayer({
         id: labelLayerId,
         type: "symbol",
@@ -185,7 +181,7 @@ const WardenDashboard = () => {
         }
       });
 
-      // Fit map to sector bounds
+      
       const bounds = new mapboxgl.LngLatBounds();
       polygonCoordinates[0].forEach(coord => {
         bounds.extend(coord);
@@ -217,7 +213,7 @@ const WardenDashboard = () => {
             Start Mission
           </button>
         )}
-        {mission?.status === "In Progress" && (
+        {(mission?.status === "In Progress")&& (
           <>
             <button onClick={() => handleUpdateStatus({ status: "Help Needed", helpRequestedAt: new Date() })}>
               Need Help
@@ -227,13 +223,22 @@ const WardenDashboard = () => {
             </button>
           </>
         )}
-        {mission?.status === "Completed" && (
+
+         {(mission?.status === "Help Needed")&& (
+          <>
+            
+            <button onClick={() => handleUpdateStatus({ status: "Completed", completedAt: new Date() })}>
+              Complete Mission
+            </button>
+          </>
+        )}
+        {/* {mission?.status === "Completed" && (
           <button onClick={() => handleUpdateStatus({
             status: "Pending", startedAt: null, completedAt: null, helpRequestedAt: null
           })}>
             Reset
           </button>
-        )}
+        )} */}
       </div>
 
       <div ref={mapContainer} style={{ height: "600px", marginTop: "20px" }}></div>

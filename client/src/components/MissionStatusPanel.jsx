@@ -49,14 +49,13 @@ const MissionStatusPanel = ({ missions, users, routes }) => {
         </label>
       </div>
 
-      {/* 🔔 Live help alert */}
+  
       {filtered.some(m => m.status === "Help Needed") && (
         <div style={{ color: "red", fontWeight: "bold", fontSize: "1.1rem" }}>
-          🔔 Someone needs help!
+           Someone needs help!
         </div>
       )}
 
-      {/* 📋 Table */}
       <table>
         <thead>
           <tr>
