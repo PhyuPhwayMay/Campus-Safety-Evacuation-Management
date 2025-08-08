@@ -25,6 +25,9 @@ const StackedBarChart = ({ title, labels = [], datasets = [] }) => {
   const options = {
     responsive: true,
     maintainAspectRatio: false,
+        animation: {
+            duration: 0
+        },
     plugins: {
       legend: { position: "top" },
       title: { display: true, text: title },
