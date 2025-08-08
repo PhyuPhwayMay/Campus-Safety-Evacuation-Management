@@ -64,12 +64,11 @@ h2 {
   background-color: transparent;
 }
 
-.directory-header{
+.directory-header {
+  padding: 1rem;
   display: flex;
-  flex-direction: row;
-  gap: 20px;
-  padding: 20px 50px;
-  background-color: transparent;
+  align-items: center;
+  gap: 1rem;
 }
 
 p{

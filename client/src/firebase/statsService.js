@@ -256,3 +256,70 @@ export const wardenAssignment = (callback) => {
 
     return unsub;
 }
+
+export const helpNeededDetails = (callback) => {
+  const users = new Map();
+  const routes = new Map(); 
+  const sectors = new Map(); 
+
+  let marshalDocs = [];
+  let wardenDocs = [];
+
+  const emit = () => {
+    const marshals = marshalDocs.map((d) => {
+      const m = d.data();
+      const u = users.get(m.userId) || {};
+      const r = routes.get(m.routeId) || {};
+      return {
+        id: d.id,
+        role: "marshal",
+        userId: m.userId,
+        userName: u.name || u.email || m.userId,
+        routeId: m.routeId || null,
+        routeName: r.name || m.routeId || "-",
+        status: m.status,
+        updatedAt: m.updatedAt || m.timestamp || null,
+      };
+    });
+
+    const wardens = wardenDocs.map((d) => {
+      const w = d.data();
+      const u = users.get(w.userId) || {};
+      const sid = w.routeId || null;
+      const s = sid ? (sectors.get(sid) || routes.get(sid) || {}) : {};
+      return {
+        id: d.id,
+        role: "warden",
+        userId: w.userId,
+        userName: u.name || u.email || w.userId,
+        routeId: sid,
+        routeName: s.name || sid || "-",
+        status: w.status,
+        updatedAt: w.updatedAt || w.timestamp || null,
+      };
+    });
+
+    callback([...marshals, ...wardens]);
+  };
+
+  const unsubUsers = onSnapshot(collection(db, "users"), (snap) => {
+    users.clear(); snap.forEach((doc) => users.set(doc.id, doc.data())); emit();
+  });
+  const unsubRoutes = onSnapshot(collection(db, "routes"), (snap) => {
+    routes.clear(); snap.forEach((doc) => routes.set(doc.id, doc.data())); emit();
+  });
+  const unsubSectors = onSnapshot(collection(db, "sectors"), (snap) => {
+    sectors.clear(); snap.forEach((doc) => sectors.set(doc.id, doc.data())); emit();
+  });
+
+  const unsubMarshal = onSnapshot(
+    query(collection(db, "marshal_missions"), where("status", "==", "Need Assistance")),
+    (snap) => { marshalDocs = snap.docs; emit(); }
+  );
+  const unsubWarden = onSnapshot(
+    query(collection(db, "warden_missions"), where("status", "==", "Help Needed")),
+    (snap) => { wardenDocs = snap.docs; emit(); }
+  );
+
+  return () => { unsubUsers(); unsubRoutes(); unsubSectors(); unsubMarshal(); unsubWarden(); };
+};

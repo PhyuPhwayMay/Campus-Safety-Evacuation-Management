@@ -111,7 +111,7 @@ const ManageWarden = () => {
         <ManageWardenTable
           sectors={sectors}
           wardens={wardens}
-          missions={missions}
+          missions={[...missions]}
           onAssign={handleAssign}
           onUnassign={handleUnassign}
         />

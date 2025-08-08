@@ -103,6 +103,7 @@ const AdminDashboard = () => {
         try {
           await updateRoute(id, type, coords, instructions);
           showMessage("Route updated successfully!", "success");
+          await fetchAllRoutes();
           initializeMap(is3DView);
         } catch (error) {
           console.error("Error updating route:", error);
@@ -113,10 +114,25 @@ const AdminDashboard = () => {
       //for deleting route
       map.on("draw.delete", async (e) => {
         for (const feature of e.features) {
-          await deleteRoute(feature.id);
-          initializeMap(is3DView);
+          const firestoreId = feature.properties?.id;
+          if (!firestoreId) {
+            console.warn("Deleted feature is missing Firestore ID:", feature);
+            continue;
+          }
+
+          console.log("Deleted feature Firestore ID:", firestoreId);
+          console.log("Selected route ID:", selectedRouteId);
+
+          await deleteRoute(firestoreId);
         }
+        
+        setSelectedRouteId(null);
+        setInstructionText("");
+
+        initializeMap(is3DView);
+        await fetchAllRoutes();
         showMessage("Route deleted successfully!", "success");
+        
       });
     }
 
@@ -145,6 +161,8 @@ const AdminDashboard = () => {
             'fill-extrusion-opacity': 0.6,
           },
         });
+
+        map.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
         // Render routes and blocks in 3D (read-only)
         await renderRoutesOnMap(map, { enabled3D: true })
