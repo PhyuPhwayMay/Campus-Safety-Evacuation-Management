@@ -52,6 +52,7 @@
   border-right: none;
   border: 1px solid #ff7875;
   background-color: #fff2f0;
+  color: black;
   padding: 16px 50px;
   box-shadow: 0 2px 8px rgba(255,77,79,.15);
 }
