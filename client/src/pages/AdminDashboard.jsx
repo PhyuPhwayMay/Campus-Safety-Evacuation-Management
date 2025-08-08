@@ -103,6 +103,7 @@ const AdminDashboard = () => {
         try {
           await updateRoute(id, type, coords, instructions);
           showMessage("Route updated successfully!", "success");
+          await fetchAllRoutes();
           initializeMap(is3DView);
         } catch (error) {
           console.error("Error updating route:", error);
