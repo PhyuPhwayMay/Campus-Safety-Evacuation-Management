@@ -270,7 +270,6 @@ export const renderRoutesInDraw = async (map, draw) => {
         coordinates: route.coordinates
       },
       properties: {
-        id: route.id,
         name: route.name || "Unnamed",
         instructions: route.instructions || "No instructions provided."
       }
