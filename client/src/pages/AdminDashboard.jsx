@@ -113,9 +113,23 @@ const AdminDashboard = () => {
       //for deleting route
       map.on("draw.delete", async (e) => {
         for (const feature of e.features) {
-          await deleteRoute(feature.id);
-          initializeMap(is3DView);
+          const firestoreId = feature.properties?.id;
+          if (!firestoreId) {
+            console.warn("Deleted feature is missing Firestore ID:", feature);
+            continue;
+          }
+
+          console.log("Deleted feature Firestore ID:", firestoreId);
+          console.log("Selected route ID:", selectedRouteId);
+
+          await deleteRoute(firestoreId);
         }
+        
+        setSelectedRouteId(null);
+        setInstructionText("");
+
+        initializeMap(is3DView);
+        await fetchAllRoutes();
         showMessage("Route deleted successfully!", "success");
       });
     }
