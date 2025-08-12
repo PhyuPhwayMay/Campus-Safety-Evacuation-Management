@@ -19,7 +19,7 @@ const WardenDashboard = () => {
   const mapRef = useRef(null);
   const mapContainer = useRef(null);
 
-  // Helpers to add/clear sector on map
+
   const clearSectorFromMap = () => {
     if (!mapRef.current || !assignedSector) return;
     const sourceId = `sector-${assignedSector.id}`;
@@ -111,7 +111,7 @@ const WardenDashboard = () => {
     return () => unsubscribe();
   }, []);
 
-  // Fetch user + assignment/mission
+
   useEffect(() => {
     const fetchData = async () => {
       if (!userId) return;
@@ -120,7 +120,6 @@ const WardenDashboard = () => {
       const userData = userDoc.data() || {};
       setUser(userData);
 
-      // If unassigned -> clear state & map, and exit
       if (!userData.assignedRoute) {
         clearSectorFromMap();
         setAssignedSector(null);
@@ -128,15 +127,12 @@ const WardenDashboard = () => {
         return;
       }
 
-      // Assigned -> load sector + mission
+
       const sectorDoc = await getDoc(doc(db, "sectors", userData.assignedRoute));
       if (!sectorDoc.exists()) {
-        // Sector was deleted; treat as unassigned
         clearSectorFromMap();
         setAssignedSector(null);
         setMission(null);
-        // Optionally also patch user doc here to clean up dangling assignedRoute
-        // await updateDoc(doc(db, "users", userId), { assignedRoute: null });
         return;
       }
 
@@ -149,10 +145,10 @@ const WardenDashboard = () => {
     };
 
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  
   }, [userId]);
 
-  // Init map
+ 
   useEffect(() => {
     if (mapRef.current || !mapContainer.current) return;
     mapRef.current = new mapboxgl.Map({
@@ -164,7 +160,7 @@ const WardenDashboard = () => {
     mapRef.current.addControl(new mapboxgl.NavigationControl());
   }, []);
 
-  // Draw/clear sector on changes
+ 
   useEffect(() => {
     if (!mapRef.current) return;
     if (assignedSector) {
@@ -172,10 +168,10 @@ const WardenDashboard = () => {
     } else {
       clearSectorFromMap();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   }, [assignedSector, mission?.status]);
 
-  // Only build missionId when assigned + mission exists
+
   const missionId =
     user?.assignedRoute && mission ? `${user.assignedRoute}_${userId}` : null;
 
@@ -184,6 +180,7 @@ const WardenDashboard = () => {
     await updateDoc(doc(db, "warden_missions", missionId), statusUpdate);
     setMission((prev) => ({ ...prev, ...statusUpdate }));
   };
+  
 
   const hasAssignment = Boolean(user?.assignedRoute);
   const statusText = hasAssignment ? mission?.status || "Pending" : "No active mission";

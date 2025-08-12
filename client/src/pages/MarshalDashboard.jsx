@@ -83,12 +83,26 @@ const MarshalDashboard = () => {
     }
 
     //function for changing status for help
-    const handleHelp = async () => {
-        await updateDoc(doc(db, "marshal_missions", `${user.assignedRoute}_${userId}`), {
-            status: "Need Assistance",
-        });
-        setMission(prev => ({ ...prev, status: "Need Assistance", completedAt: new Date() }));
-    }
+    const handleUpdateStatus = async (statusUpdate) => {
+  if (!user?.assignedRoute || !userId) return;
+  const missionId = `${user.assignedRoute}_${userId}`;
+
+  await setDoc(
+    doc(db, "warden_missions", missionId),
+    {
+      ...statusUpdate,
+      // keep these helpful fields up-to-date
+      userId,
+      wardenName: user?.name || "",
+      sectorId: user.assignedRoute,
+      sectorName: assignedSector?.name || "",
+      updatedAt: new Date(),
+    },
+    { merge: true }
+  );
+
+  setMission((prev) => ({ ...prev, ...statusUpdate }));
+};
 
     const isAssigned = Boolean(user?.assignedRoute);
 
