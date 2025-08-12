@@ -3,10 +3,72 @@ import { useNavigate } from "react-router-dom";
 import { collection, getDocs, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase/routeService";
 import MapView from "../components/MapView";
-import { Link, useNavigate } from "react-router-dom";
 
 const WardenLeaderDashboard = () => {
   const navigate = useNavigate();
+
+  const [wardens, setWardens] = useState([]);          
+  const [sectors, setSectors] = useState([]);          
+  const [missions, setMissions] = useState([]);         
+
+  
+  useEffect(() => {
+    (async () => {
+      const snap = await getDocs(collection(db, "users"));
+      const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      setWardens(all.filter(u => (u.role || "").toLowerCase() === "warden"));
+    })();
+  }, []);
+
+  // Load sectors once
+  useEffect(() => {
+    (async () => {
+      const snap = await getDocs(collection(db, "sectors"));
+      setSectors(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    })();
+  }, []);
+
+ 
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, "warden_missions"), (snap) => {
+      setMissions(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    });
+    return () => unsub();
+  }, []);
+
+  const sectorById = useMemo(() => {
+    const m = new Map();
+    sectors.forEach(s => m.set(s.id, s));
+    return m;
+  }, [sectors]);
+
+
+  const rows = useMemo(() => {
+    return wardens.map(w => {
+      const missionId = w.assignedRoute ? `${w.assignedRoute}_${w.id}` : null;
+      const mission = missionId ? missions.find(m => m.id === missionId) : null;
+      const sector = w.assignedRoute ? sectorById.get(w.assignedRoute) : null;
+      const status = mission?.status || (w.assignedRoute ? "Pending" : "Not Assigned");
+      return {
+        wardenId: w.id,
+        name: w.name || "(No name)",
+        sectorName: sector?.name || (w.assignedRoute ? "(Unknown sector)" : "—"),
+        status,
+        updatedAt: mission?.updatedAt,
+        startedAt: mission?.startedAt,
+        completedAt: mission?.completedAt,
+      };
+    });
+  }, [wardens, missions, sectorById]);
+
+  const statusColor = (s) => {
+    if (s === "Completed") return "#16a34a";
+    if (s === "In Progress") return "#2563eb";
+    if (s === "Help Needed") return "#dc2626";
+    if (s === "Pending") return "#f59e0b";
+    return "#6b7280";
+    };
+
   return (
     <div className="page">
       <div className="directory-header">
