@@ -1,8 +1,9 @@
 import React from "react";
 import MapView from "../components/MapView";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const WardenLeaderDashboard = () => {
+  const navigate = useNavigate();
   return (
     <div className="page">
                   <div className="directory-header">
