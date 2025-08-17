@@ -140,21 +140,7 @@ export const updateSector = async (id, updates) => {
 };
 
 export const deleteSector = async (id) => {
- const missions = await getDocs(collection(db, "warden_missions"));
-  const relatedMissions = missions.docs.filter(doc => doc.data().routeId === id);
- 
-  for (const mission of relatedMissions){
-    const {userId} = mission.data();
- 
-    await updateDoc(doc(db, "users", userId), {
-      assignedSector: null,
-      assignedIndex: null,
-      assignedPoint: null
-    })
- 
-    await deleteDoc(doc(db, "warden_missions", mission.id));
-  }
-  await deleteDoc(doc(db, "routes", id));
+  await deleteDoc(doc(db, "sectors", id));
 };
 
 export const assignWardenToSector = async (sectorId, userId) => {
