@@ -1,65 +1,68 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { collection, getDocs, onSnapshot } from "firebase/firestore";
+import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase/routeService";
 import MapView from "../components/MapView";
 
 const WardenLeaderDashboard = () => {
   const navigate = useNavigate();
 
-  const [wardens, setWardens] = useState([]);          
-  const [sectors, setSectors] = useState([]);          
-  const [missions, setMissions] = useState([]);         
+  const [wardens, setWardens] = useState([]);   
+  const [sectors, setSectors] = useState([]);   
+  const [missions, setMissions] = useState([]); 
 
-  
-  useEffect(() => {
-    (async () => {
-      const snap = await getDocs(collection(db, "users"));
-      const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      setWardens(all.filter(u => (u.role || "").toLowerCase() === "warden"));
-    })();
-  }, []);
 
-  // Load sectors once
   useEffect(() => {
-    (async () => {
-      const snap = await getDocs(collection(db, "sectors"));
-      setSectors(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    })();
-  }, []);
-
- 
-  useEffect(() => {
-    const unsub = onSnapshot(collection(db, "warden_missions"), (snap) => {
-      setMissions(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    return onSnapshot(collection(db, "users"), (s) => {
+      const all = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setWardens(all.filter((u) => (u.role || "").toLowerCase() === "warden"));
     });
-    return () => unsub();
+  }, []);
+
+  useEffect(() => {
+    return onSnapshot(collection(db, "sectors"), (s) => {
+      setSectors(s.docs.map((d) => ({ id: d.id, ...d.data() })));
+    });
+  }, []);
+
+  // showinng live missions
+  useEffect(() => {
+    return onSnapshot(collection(db, "warden_missions"), (s) => {
+      setMissions(s.docs.map((d) => ({ id: d.id, ...d.data() })));
+    });
   }, []);
 
   const sectorById = useMemo(() => {
     const m = new Map();
-    sectors.forEach(s => m.set(s.id, s));
+    sectors.forEach((s) => m.set(s.id, s));
     return m;
   }, [sectors]);
 
+  
+  const missionByKey = useMemo(() => {
+    const map = new Map();
+    missions.forEach((m) => {
+      const sectorKey = m.sectorId || m.routeId; //fallback
+      if (!m.userId || !sectorKey) return;
+      map.set(`${m.userId}:${sectorKey}`, m);
+    });
+    return map;
+  }, [missions]);
 
   const rows = useMemo(() => {
-    return wardens.map(w => {
-      const missionId = w.assignedRoute ? `${w.assignedRoute}_${w.id}` : null;
-      const mission = missionId ? missions.find(m => m.id === missionId) : null;
+    return wardens.map((w) => {
       const sector = w.assignedRoute ? sectorById.get(w.assignedRoute) : null;
+      const mission = missionByKey.get(`${w.id}:${w.assignedRoute}`);
       const status = mission?.status || (w.assignedRoute ? "Pending" : "Not Assigned");
       return {
         wardenId: w.id,
         name: w.name || "(No name)",
         sectorName: sector?.name || (w.assignedRoute ? "(Unknown sector)" : "—"),
         status,
-        updatedAt: mission?.updatedAt,
-        startedAt: mission?.startedAt,
         completedAt: mission?.completedAt,
       };
     });
-  }, [wardens, missions, sectorById]);
+  }, [wardens, sectorById, missionByKey]);
 
   const statusColor = (s) => {
     if (s === "Completed") return "#16a34a";
@@ -67,7 +70,7 @@ const WardenLeaderDashboard = () => {
     if (s === "Help Needed") return "#dc2626";
     if (s === "Pending") return "#f59e0b";
     return "#6b7280";
-    };
+  };
 
   return (
     <div className="page">
@@ -94,7 +97,7 @@ const WardenLeaderDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {rows.map(r => (
+              {rows.map((r) => (
                 <tr key={r.wardenId}>
                   <td style={{ padding: "8px", borderTop: "1px solid #e5e7eb" }}>{r.name}</td>
                   <td style={{ padding: "8px", borderTop: "1px solid #e5e7eb" }}>{r.sectorName}</td>

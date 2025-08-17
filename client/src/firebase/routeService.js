@@ -7,8 +7,12 @@ import {
   getDoc,
   updateDoc,
   deleteDoc,
-  deleteField 
+  deleteField,
+  query,
+  where,
+  writeBatch
 } from "firebase/firestore";
+
 import { app } from "./config";
 
 const db = getFirestore(app);
@@ -104,7 +108,7 @@ export const deleteRoute = async (id) => {
 };
 
 
-// SECTORS (used for warden)
+//SECTORS (used for warden)
 export const addSectorToFirestore = async (name, coords, level) => {
 
   return await addDoc(collection(db, "sectors"), {
@@ -140,8 +144,33 @@ export const updateSector = async (id, updates) => {
 };
 
 export const deleteSector = async (id) => {
-  await deleteDoc(doc(db, "sectors", id));
+  const missionsRef = collection(db, "warden_missions");
+  const qBySector  = query(missionsRef, where("sectorId", "==", id));
+  const qByRouteId = query(missionsRef, where("routeId", "==", id)); // legacy fallback
+
+  const [snap1, snap2] = await Promise.all([getDocs(qBySector), getDocs(qByRouteId)]);
+
+  const seen = new Set();
+  const related = [...snap1.docs, ...snap2.docs].filter(d => !seen.has(d.id) && seen.add(d.id));
+
+  const batch = writeBatch(db);
+  for (const m of related) {
+    const data = m.data();
+    if (data?.userId) {
+      batch.update(doc(db, "users", data.userId), {
+        assignedRoute: null,
+        assignedSector: null,
+        assignedIndex: null,
+        assignedPoint: null
+      });
+    }
+    batch.delete(doc(db, "warden_missions", m.id));
+  }
+  batch.delete(doc(db, "sectors", id));
+  await batch.commit();
 };
+
+
 
 export const assignWardenToSector = async (sectorId, userId) => {
   const sectorRef = doc(db, "sectors", sectorId);
