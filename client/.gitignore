@@ -54,6 +54,8 @@ coverage/
 # Optional: Firebase
 .firebase/
 .firebaserc
+public/firebase-messaging-sw.js
+src/firebase/config.js
 
 # Optional: misc
 *.tgz
